@@ -1,0 +1,790 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#AA151B">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Aweta Videos">
+  <meta name="description" content="Searchable Aweta World of Sorting Technology video catalog for iPhone.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <title>Aweta Video Library</title>
+  <style>
+    :root {
+      --spain-red: #AA151B;
+      --spain-red-dark: #760D12;
+      --spain-gold: #F1BF00;
+      --spain-gold-dark: #C99500;
+      --navy: #112846;
+      --ink: #182033;
+      --muted: #667085;
+      --surface: #FFFFFF;
+      --surface-alt: #F6F7F9;
+      --line: #E2E6EC;
+      --success: #137A49;
+      --shadow: 0 10px 28px rgba(17, 40, 70, 0.10);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 0 0, rgba(241,191,0,.12), transparent 28rem),
+        var(--surface-alt);
+    }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid rgba(241,191,0,.70);
+      outline-offset: 2px;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      color: white;
+      background: linear-gradient(135deg, var(--spain-red) 0%, var(--spain-red-dark) 100%);
+      border-bottom: 5px solid var(--spain-gold);
+      box-shadow: 0 8px 24px rgba(70, 5, 10, .22);
+    }
+    .header-inner, .page { width: min(1120px, 100%); margin: 0 auto; }
+    .brand-row { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      flex: 0 0 46px;
+      width: 46px;
+      height: 46px;
+      display: grid;
+      place-items: center;
+      border-radius: 14px;
+      color: var(--spain-red-dark);
+      background: var(--spain-gold);
+      font-size: 23px;
+      font-weight: 950;
+      box-shadow: inset 0 0 0 2px rgba(255,255,255,.28);
+    }
+    .brand-copy { min-width: 0; }
+    .brand-copy h1 { margin: 0; font-size: 20px; line-height: 1.15; letter-spacing: -.02em; }
+    .brand-copy p { margin: 4px 0 0; font-size: 12px; color: rgba(255,255,255,.84); }
+
+    .page { padding: 16px 16px calc(42px + env(safe-area-inset-bottom)); }
+    .intro {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 14px;
+      padding: 16px;
+      border-radius: var(--radius);
+      color: white;
+      background: linear-gradient(135deg, var(--navy), #1B426C);
+      box-shadow: var(--shadow);
+    }
+    .intro strong { display: block; font-size: 22px; line-height: 1.1; }
+    .intro small { display: block; margin-top: 6px; color: rgba(255,255,255,.77); line-height: 1.4; }
+    .channel-link {
+      display: inline-flex;
+      min-height: 44px;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 14px;
+      border-radius: 12px;
+      color: #5B0A0E;
+      background: var(--spain-gold);
+      font-size: 14px;
+      font-weight: 850;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .control-panel {
+      margin-bottom: 16px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.94);
+      box-shadow: var(--shadow);
+    }
+    .search-wrap { position: relative; }
+    .search-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      width: 20px;
+      height: 20px;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .search-input {
+      width: 100%;
+      min-height: 50px;
+      padding: 12px 42px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: var(--ink);
+      background: white;
+      font-size: 16px;
+      appearance: none;
+    }
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      width: 34px;
+      height: 34px;
+      display: none;
+      place-items: center;
+      transform: translateY(-50%);
+      border: 0;
+      border-radius: 50%;
+      color: var(--muted);
+      background: #EEF1F5;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .clear-search.visible { display: grid; }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .field label {
+      display: block;
+      margin: 0 0 5px 2px;
+      color: var(--navy);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .field select {
+      width: 100%;
+      min-height: 45px;
+      padding: 10px 34px 10px 11px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background-color: white;
+      font-size: 14px;
+    }
+    .filter-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .favorite-toggle {
+      display: inline-flex;
+      min-height: 42px;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--navy);
+      background: white;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .favorite-toggle.active { color: #5B0A0E; background: #FFF4C2; border-color: #E5B200; }
+    .reset-button {
+      min-height: 42px;
+      padding: 8px 13px;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      background: var(--navy);
+      font-size: 14px;
+      font-weight: 820;
+      cursor: pointer;
+    }
+
+    .results-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 0 2px 12px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .results-bar strong { color: var(--ink); }
+    .active-summary { text-align: right; }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 15px;
+    }
+    .video-card {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 8px 22px rgba(17,40,70,.07);
+      transition: transform .18s ease, box-shadow .18s ease;
+    }
+    @media (hover:hover) {
+      .video-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(17,40,70,.13); }
+    }
+    .thumbnail-link {
+      position: relative;
+      display: block;
+      aspect-ratio: 16 / 9;
+      overflow: hidden;
+      color: inherit;
+      background: linear-gradient(135deg, var(--spain-gold), #DA9D00);
+      text-decoration: none;
+    }
+    .thumbnail-link img { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .thumbnail-placeholder {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: var(--spain-red-dark);
+      font-size: 48px;
+      font-weight: 950;
+    }
+    .thumbnail-link::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0,0,0,.46), transparent 45%);
+      pointer-events: none;
+    }
+    .play-pill {
+      position: absolute;
+      left: 12px;
+      bottom: 10px;
+      z-index: 2;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      color: white;
+      background: rgba(170,21,27,.94);
+      font-size: 12px;
+      font-weight: 850;
+    }
+    .duration {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 2;
+      padding: 5px 7px;
+      border-radius: 7px;
+      color: white;
+      background: rgba(0,0,0,.76);
+      font-size: 12px;
+      font-weight: 760;
+    }
+    .card-body { padding: 14px; }
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      color: var(--navy);
+      background: #EAF0F7;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .tag.category { color: #6A0C10; background: #FFF0F1; }
+    .video-title {
+      margin: 0;
+      min-height: 44px;
+      font-size: 16px;
+      line-height: 1.35;
+      letter-spacing: -.01em;
+    }
+    .video-meta { margin: 8px 0 12px; color: var(--muted); font-size: 12px; line-height: 1.4; }
+    .link-warning { color: #945E00; font-weight: 760; }
+    .card-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .action {
+      min-height: 42px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 7px;
+      border: 0;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 850;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .watch { color: white; background: var(--spain-red); }
+    .copy { color: #5B0A0E; background: var(--spain-gold); }
+    .qr { color: var(--navy); background: #E8EDF4; }
+    .secondary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 7px; }
+    .favorite, .share { color: var(--navy); background: #F4F6F8; border: 1px solid var(--line); }
+    .favorite.saved { color: #6A0C10; background: #FFF2B8; border-color: #E6B500; }
+
+    .empty-state {
+      display: none;
+      padding: 44px 20px;
+      border: 1px dashed #C8CFD9;
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: white;
+      text-align: center;
+    }
+    .empty-state.visible { display: block; }
+    .empty-state strong { display: block; margin-bottom: 6px; color: var(--ink); font-size: 18px; }
+
+    .install-note {
+      margin-top: 18px;
+      padding: 15px;
+      border-left: 5px solid var(--spain-gold);
+      border-radius: 12px;
+      color: #334155;
+      background: white;
+      box-shadow: 0 6px 18px rgba(17,40,70,.06);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .install-note strong { color: var(--spain-red-dark); }
+    footer { padding: 22px 4px 4px; color: var(--muted); text-align: center; font-size: 11px; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5,13,25,.72);
+      backdrop-filter: blur(4px);
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: min(360px, 100%);
+      max-height: calc(100vh - 40px);
+      overflow: auto;
+      padding: 18px;
+      border-radius: 22px;
+      background: white;
+      box-shadow: 0 24px 70px rgba(0,0,0,.35);
+      text-align: center;
+    }
+    .modal-card h2 { margin: 0 0 6px; font-size: 17px; line-height: 1.3; }
+    .modal-card p { margin: 0 0 12px; color: var(--muted); font-size: 12px; }
+    .qr-image { width: min(250px, 76vw); height: auto; border: 8px solid white; border-radius: 14px; box-shadow: 0 0 0 2px var(--spain-gold); }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+    .modal-close, .modal-copy { min-height: 44px; border: 0; border-radius: 12px; font-weight: 850; cursor: pointer; }
+    .modal-close { color: white; background: var(--spain-red); }
+    .modal-copy { color: #5B0A0E; background: var(--spain-gold); }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(18px + env(safe-area-inset-bottom));
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      padding: 11px 16px;
+      border-radius: 999px;
+      color: white;
+      background: #111827;
+      box-shadow: 0 10px 24px rgba(0,0,0,.26);
+      font-size: 13px;
+      font-weight: 750;
+      opacity: 0;
+      pointer-events: none;
+      transform: translate(-50%, 18px);
+      transition: opacity .2s ease, transform .2s ease;
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 900px) {
+      .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .video-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 590px) {
+      .page { padding-left: 12px; padding-right: 12px; }
+      .intro { grid-template-columns: 1fr; }
+      .channel-link { width: 100%; }
+      .filter-grid { grid-template-columns: 1fr; }
+      .video-grid { grid-template-columns: 1fr; }
+      .results-bar { align-items: flex-start; flex-direction: column; }
+      .active-summary { text-align: left; }
+      .video-title { min-height: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      * { scroll-behavior: auto !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner brand-row">
+      <div class="brand-mark" aria-hidden="true">A</div>
+      <div class="brand-copy">
+        <h1>Aweta Video Library</h1>
+        <p>World of Sorting Technology</p>
+      </div>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="intro" aria-label="Catalog summary">
+      <div>
+        <strong><span id="catalogTotal">30</span> cataloged videos</strong>
+        <small>Search, filter, save favorites, copy links, share videos, or display a scannable QR code.</small>
+      </div>
+      <a class="channel-link" href="https://www.youtube.com/@aweta-worldofsortingtechno2138/videos" target="_blank" rel="noopener">Open YouTube channel</a>
+    </section>
+
+    <section class="control-panel" aria-label="Video filters">
+      <div class="search-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="m21.7 20.3-4.2-4.2a8.4 8.4 0 1 0-1.4 1.4l4.2 4.2a1 1 0 0 0 1.4-1.4ZM4 11a7 7 0 1 1 14 0 7 7 0 0 1-14 0Z"/></svg>
+        <input id="searchInput" class="search-input" type="search" inputmode="search" autocomplete="off" placeholder="Search titles, crops, equipment or language..." aria-label="Search catalog">
+        <button id="clearSearch" class="clear-search" type="button" aria-label="Clear search">&times;</button>
+      </div>
+
+      <div class="filter-grid">
+        <div class="field"><label for="categoryFilter">Category</label><select id="categoryFilter"></select></div>
+        <div class="field"><label for="commodityFilter">Commodity</label><select id="commodityFilter"></select></div>
+        <div class="field"><label for="equipmentFilter">Equipment</label><select id="equipmentFilter"></select></div>
+        <div class="field"><label for="languageFilter">Language</label><select id="languageFilter"></select></div>
+        <div class="field">
+          <label for="sortFilter">Sort by</label>
+          <select id="sortFilter">
+            <option value="channel">Channel order</option>
+            <option value="az">Title A-Z</option>
+            <option value="za">Title Z-A</option>
+            <option value="short">Shortest first</option>
+            <option value="long">Longest first</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button id="favoritesOnly" class="favorite-toggle" type="button" aria-pressed="false">☆ Favorites only</button>
+        <button id="resetFilters" class="reset-button" type="button">Reset filters</button>
+      </div>
+    </section>
+
+    <div class="results-bar" aria-live="polite">
+      <div><strong id="resultCount">30</strong> videos shown</div>
+      <div id="activeSummary" class="active-summary">All categories</div>
+    </div>
+
+    <section id="videoGrid" class="video-grid" aria-label="Video catalog"></section>
+    <section id="emptyState" class="empty-state">
+      <strong>No matching videos</strong>
+      Try a different search or reset the filters.
+    </section>
+
+    <aside class="install-note">
+      <strong>Install on iPhone:</strong> publish this folder with GitHub Pages, open the HTTPS address in Safari, tap Share, then tap <em>Add to Home Screen</em>.
+    </aside>
+    <footer>Spain-inspired red, gold, navy and white design. Catalog links open YouTube.</footer>
+  </main>
+
+  <div id="qrModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="qrTitle" aria-hidden="true">
+    <div class="modal-card">
+      <h2 id="qrTitle">Video QR code</h2>
+      <p>Scan with a phone camera to open the video.</p>
+      <img id="qrImage" class="qr-image" alt="QR code for selected video">
+      <div class="modal-actions">
+        <button id="modalCopy" class="modal-copy" type="button">Copy URL</button>
+        <button id="modalClose" class="modal-close" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite">Copied</div>
+
+  <script>
+    const videos = [{"order":1,"category":"Product Solutions","commodity":"Cucumbers","equipment":"Sorting & Grading","language":"English","title":"AWETA | Mini Cucumber Sorting & Grading Solutions","duration":"2:04","videoId":"zaKHQWc52XA","url":"https://www.youtube.com/watch?v=zaKHQWc52XA","thumbnail":"https://i.ytimg.com/vi/zaKHQWc52XA/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE0UlEQVR42u3dYW6DMAyA0WXi/lfuLkCkMMt2Ut77va7Q7lMmK8D4fD4/8Hq/PgJQAigBlABKACWAEkAJoARQAigBlABKgH+41n90jLHb0WdspF0/zdt3v3158DgzPvmMgz/6L8SaAEoAJYASQAmgBJi5gq8vuyFAxoTulOlk8I16v81T/kKsCaAEUAIoAZQASoCZK+OX9s7yymajve++Ppm9/cngy3u/o4zJrDUBlABKACWAEkAJMHO95DwzBpG3P1l2k4ENt7JaE0AJoARQAigBlABf6Xrzya8PIntnjsGdsGU7TK0JoARQAigBlABKgK+UMkU9ZRh3yhh0/SfLLrTP2AlrTQAlgBJACaAEUALsKTpF/b5rwDOu/V//6MruPBA89+/7C7EmgBJACaAEUAIoAWYeTFHffLl377lnjGvXfzI4hLUmgBJACaAEUAIoAU73YIqasR8zaP35ThtuqCzbTFp2RhveIcGaAEoAJYASQAmgBIhrfrpUxiQxOO0tGxZvuJl0w+89+Hmun7s1AZQASgAlgBJACTAzMkZsGWPQN+v9jsoeYxUcrQYPyZoASgAlgBJACaAEmBllw82MGVnZuLZ3vBhUto0343sv+zqsCaAEUAIoAZQASoCZuqdLnfKo9+CELmM+GPxAeq+UL/tArAmgBFACKAGUAEqAJOOUC+17tzRm/M6yC9iPHoOWvbs1AZQASgAlgBJACTAzNrzce/3dg7/zwce0317U4KfU+3X03rjAmgBKACWAEkAJoAR4ZPQ+JuiUnZsZyq5V3/AephnHaU0AJYASQAmgBFACJHlwX9TeMWjviK1Mxmn27gYtm+F6uhT47wiUAEoAJYASIMkou/49qPc6/eBp9m657b2hbe9xmqKC/45ACaAEUAIoAeLGS27EWfY719/olDvS9h5S2RlZE0AJoARQAigBlAAzV/D1ZbdAPWWXZcYV6L37hTe8f6s1AZQASgAlgBJACVBp9N5F9JQn2p+yF3XDl2d8ShlfnDUBlABKACWAEkAJMDPKrivf8AasZbcrDcq4R0HZG/VuZTVFBf8dgRJACaAEUALEXWXv1Htv0IwxaMYEOeOGAMHTPOVeq+6LCv47AiWAEkAJoARIUjdFDQ65MrY0rk/oyp5tdco9CsrePWOsbE0AJYASQAmgBFACPNK8F/VW7x7PDW8Uu35IZdf+l51m2ZZbawIoAZQASgAlgBJg5sEUNWOWl/Hu6y9f33baO1pdV3bwZXtmM15uTQAlgBJACaAEUAI88mCK2rt78dbtLC9jS2PZTtjgufc6ZYZrTQAlgBJACaAEUAI8Er2iv/cJ7Bk/mXG1+PpHV3ZX1rLHbWV8xcFv05oASgAlgBJACaAEeCTlvqi9w7j13xncdpqxQbV3EJkx2C374oIfnTUBlABKACWAEkAJMHO9+eR7b5aaMW/NuJvBhhPkjEOyJoASQAmgBFACKAFm3jJFDV4UX3Y/gfVDKnv3Dc9ofYJsTQAlgBJACaAEUALEpUxRex98lDFz7N25GTz3DZ9tteGTyqwJoARQAigBlABKgJnoFHXDcVjvIfU+IulW2Wi1d8OvvajgvyNQAigBlABKgCSjd98oWBNACaAEUAIoAZQASgAlgBJACaAEUAIoAQ72B0EZ3jt3wj5nAAAAAElFTkSuQmCC"},{"order":2,"category":"Product Solutions","commodity":"Tomatoes","equipment":"Sorting & Packing","language":"English","title":"AWETA | Tomato Sorting Packing line","duration":"1:52","videoId":"6hlLUpus2OA","url":"https://www.youtube.com/watch?v=6hlLUpus2OA","thumbnail":"https://i.ytimg.com/vi/6hlLUpus2OA/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEtUlEQVR42u3d0Y6cMAxA0VLx/7+8fa8mUljLdsyc87wDDJ2rVFEI18/Pzx/4en/dAlACKAGUAEoAJYASQAmgBFACKAGUAEqAX7j3//S6rtOu/uNC2uB1Bo+5v7Y34zqDJwouTJ7yCzEmgBJACaAEUAIoAR65g58v2xCgdyow42tmHDPj4oPHPPAXYkwAJYASQAmgBFACPHJnHLRsleX+2fdXmAbXeJYtjy27Ie/7hRgTQAmgBFACKAGUAI/c7/tKGROm+ycq+/joYxoTQAmgBFACKAGUAIPcX/I9g1OrZY/57zvwkowJoARQAigBlABKgFdKmUU9cHox+PGy59+nHHP0L8SYAEoAJYASQAmgBHgkOot64AzdR2VrUb/5L0f/QowJoARQAigBlABKgJUHs6hTnhYPrhv95hWmB770yZgASgAlgBJACaAEaPdgFrV3F9H9Cb79E2UsqHzfMYMylrJm/OqMCaAEUAIoAZQASoCVE98uVfYIecYOqmXfvXd1bdmz/2WzvcYEUAIoAZQASgAlwErKE/1lM54fT3TgOsfe+cHRe5iW3TpjAigBlABKACWAEmCl+e1SGY/5l63cLNu4YPQxp+y1akwAJYASQAmgBFACrET3RS2TMRWYMetXpmyz1N79cI0JoARQAigBlABKgHZXxiRX70acwY9nnCh46w6ciCxbYVp2ImMCKAGUAEoAJYASYOWFa1FHvzOq7IYE/zI4DZoxNxo8pjEBlABKACWAEkAJsHL1vnqo7FVOwbNnfM0H/0jnbZaasTi3dx2uMQGUAEoAJYASQAmwcmcctGy70v0T9b74qGzOcf+YZTskTHlfljEBlABKACWAEkAJsBKdRS1bTFo2YRqcH8wwesVu2WLS4A0xJoASQAmgBFACKAFWHsyi9r6gqfdN8WXP/k85ZvDsvftIGBNACaAEUAIoAZQAj8zeF7XsL/cv/sGtH/I1y/6JM34hxgRQAigBlABKACVA3JXxoP2Uuby6u9y6GrRX7503JoASQAmgBFACKAHiroxJrrKXrZdt7rmvbG3v6FWrBy5QNSaAEkAJoARQAigBVh7si9r7ovkMGY/k917S/nX2vhbswMW5xgRQAigBlABKACXASvTtUh/1bi26/5dT3hmVsWq19+IPXB5rTAAlgBJACaAEUAKsjHm71P7H9y++bHqxbG/Q3q/Zy9ulwP+OQAmgBFACKAGSXFNe/vPgK1UtaZyycUGGjJnZ3sXOxgRQAigBlABKACXASsq+qGUypoD351unPGh/4LYJB/7AjAmgBFACKAGUAEqAlTv4+d5n1csuacrOA737jZbd+eAvxJgASgAlgBJACaAEeOTOOOiBk3G9r0jK2K60V9kmucYEUAIoAZQASgAlQLvbLfhP7/xg719mfM3ghgBl38iYAEoAJYASQAmgBFh54Sxq74ahwWfqe89edvFl/8TGBFACKAGUAEoAJUBcyixq7xTbgQ/a977RPmNqtfdf05gASgAlgBJACaAEqHRNeYX6R2UvfYre5ar3UGV8zeCJMj6esWbWmABKACWAEkAJoARYuUa/4wiMCaAEUAIoAZQASgAlgBJACaAEUAIoAZQAnf4BCzfJMgRIr3IAAAAASUVORK5CYII="},{"order":3,"category":"Customer Stories","commodity":"Apples","equipment":"Testimonial","language":"English","title":"AWETA | Federico Cavassi, Operation Manager Agrintesa","duration":"3:01","videoId":"Z2Z3LJ1UBvU","url":"https://www.youtube.com/watch?v=Z2Z3LJ1UBvU","thumbnail":"https://i.ytimg.com/vi/Z2Z3LJ1UBvU/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE00lEQVR42u3dW46kMAxA0cmI/W+5ZgNECmPZTuCc7+7mUX1FyQowfr/fH/i8v04BKAGUAEoAJYASQAmgBFACKAGUAEoAJcB/uNZ/dIyx295nLKRdP8zbrd/+enA/M858xs4f/R/imgBKACWAEkAJoASYuYK/X/ZAgIwJ3SnTyeCGej/NU/5DXBNACaAEUAIoAZQAM1fGH+2d5ZXNRnu3vj6Zvf3J4K/3fkYZk1nXBFACKAGUAEoAJcDM9eWDP2Xp5SlLWV0TQAmgBFACKAGUAK/0lSlqcGjYO3MMroQtW2HqmgBKACWAEkAJoAR4pZQp6vuGcWV3oK9vqPdG+4yVsK4JoARQAigBlABKgD1Fp6jvuwc84yGk66cuY+vrI8uMJben/Ie4JoASQAmgBFACKAFmHkxRv3y7d6+Mce36TwaHsK4JoARQAigBlABKgNONsmduZsi4U37D/cxYdppx8/6Gn7trAigBlABKACWAEiDumLWovdPe3lvdex+WWvZpZpyQ9WN3TQAlgBJACaAEUALMjIwRW9kTPz/ilM/olK27JoASQAmgBFACKAEeebAWtWye9eUB3+3fDE6Qb3ep9zVW68de9v/pmgBKACWAEkAJoASYGb0zx1unPGt1/YRkbH3DxbkbPpXVFBV8OwIlgBJACaAEiDt7Ler6r2dsvffBBWXjxd4lomXDYtcEUAIoAZQASgAlwMzoHcaV/fqDM9I69fvyStjefwbXBFACKAGUAEoAJcDMKBvbfWTeui5jl3o/ozLeLgW+HYESQAmgBFACVGq+o399GJcxCszYz7INrR9m8NEBpzzQ1nNRwbcjUAIoAZQASoAkKXf0997uvb7zZRvqfVjqKe+h6l3b65oASgAlgBJACaAEmLmCv/+RRZoZyzmDU7+yl1MFj+j2J3sn8q4JoARQAigBlABKgEceTFE3fLBpxuvjy07I+mH2PqNgw+e3uiaAEkAJoARQAigBKo2MFwr13sAePSNVs7yjX7dV9uCCsv8Q1wRQAigBlABKACXAzCh7LXvZksbgzm/4nvqPfEYZH7EpKvh2BEoAJYASQAkQF30uasajMG+VLWkM3mifcZgZJ2Rd2Rrk4C55uxT4dgRKACWAEkAJkGT03hge3fv9Vpj23qcf3M+ye+rLRsDWooJvR6AEUAIoAZQAcVfGHy0b8PXuUtmpW9/60a/w6h0ruyaAEkAJoARQAigBZh5MUTNmeRlb750Pbrg4t+wFYhn7WfbwWdcEUAIoAZQASgAlwMyDKWrZPGtd8HGlZceeceo2fBNU2Vg542+6JoASQAmgBFACKAFmUt4ulSF4Y3jwiMrGoOsvvAp+HL0PIc344IIzXNcEUAIoAZQASgAlwMwxz0XNkPFO+bLHgJad+eBgd8PPyDUBlABKACWAEkAJ8Mj1keMsG8YFd+nW+n4GDzPjJ4NHVLZLrgmgBFACKAGUAEqAma9MUTd8kVTGffoZzz3I+MmMMai1qODbESgBlABKACVAkpGxfjBlR/ebY5Ytk8w4desy9nPDXXJNACWAEkAJoARQAsxE16KWPR/zlF3acNFr8EVSwWHx+i6tb91zUcG3I1ACKAGUAEqASqNsRSS4JoASQAmgBFACKAGUAEoAJYASQAmgBFACvM0/fmDSWTidyMIAAAAASUVORK5CYII="},{"order":4,"category":"Product Solutions","commodity":"Cucumbers","equipment":"Sorting & Grading","language":"English","title":"AWETA | Cucumber Sorting & Grading Solutions","duration":"1:55","videoId":"d967oE_njqE","url":"https://www.youtube.com/watch?v=d967oE_njqE","thumbnail":"https://i.ytimg.com/vi/d967oE_njqE/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEsklEQVR42u3dYW6EIBCA0dJ4/ytvLyAJdjIzsL73u6ur7Rcagjg+n88PvN6vWwBKACWAEkAJoARQAigBlABKACWAEkAJ8A/X+o+OMXb79rcLaYPfM3jM9bW9Gd8zeKLgwuRT/kKMCaAEUAIoAZQASoBHruDnyzYECE4Frn/89iczLjPjmBlfPnjMDf9CjAmgBFACKAGUAEqAR66Mg5atslw/e++U5Sk3pGwxae8NMSaAEkAJoARQAigBHrm+75IyHsnPmJk9ZX3rS94/ZkwAJYASQAmgBFACzFwvuc6y3U7LlC25NSaAEkAJoARQAigBXi5lFrV3Li/4tHjvK5Iyzn70S5+MCaAEUAIoAZQASoB20VnUDWfobgWf0/eTKz959F+IMQGUAEoAJYASQAkwM17yDHjZ64wyTnTKMY0JoARQAigBlABKgK/0YC1q2erF9bPfWj9RcG709uMZ8629xwzKWMqa8VdnTAAlgBJACaAEUALMpKxFLZs4W//40TIWk5Z9pbIJ0/XvaUwAJYASQAmgBFACPJKyL2rGjGfZatDe+cEMvdsRZPyBGRNACaAEUAIoAZQAla6Mg/ZuQprxMqXg2YO37pRjZiibazYmgBJACaAEUAIoAWauU75o74Tphso2Sy27872TxcYEUAIoAZQASgAlwEx0FrVsdnLDF81v+CqnjLP3Tm56oh/8dwRKACWAEkAJ0O7BLGrZfNYpGwIEr6hsdrJsiWjZRrEZvyNjAigBlABKACWAEmBmHP1g+IPrbH3M/+jNUje8IcYEUAIoAZQASgAlQKVxygvcM87eu+j1zd9zw2llYwIoAZQASgAlgBJgZsd9UXvfKb9+Rb3vqS/bb7RswnT9ijJuiDEBlABKACWAEkAJMDPKnq3OmPXrXREZvPYMp7yDK+MXZxYV/HcESgAlgBJACZAk+nap3rWoGV8pY86xbKPYshtSdvaynXONCaAEUAIoAZQASoCZseGT8hl6X3hVdpllNlz0akwAJYASQAmgBFACJLl6T/99L68PrkUN3rredaNlXz7jj8GYAEoAJYASQAmgBJiJPtFf9vFbZZObvWtmg8qW3JZdkTEBlABKACWAEkAJUOnBLOop60Yzzt6712rZk/IZexRkvOwrY1LbmABKACWAEkAJoASYSVmL2rvXavCYQb3LOTdcL1zG26XAf0egBFACKAGUAEnGKQ9cP7ikqh0/vV2q4HcUvJ/2RQX/HYESQAmgBFACxNXti5qhbN4tY7PUDVfsBk9UNjdqTAAlgBJACaAEUAJUuoKfL1vKWjZpuH7Msp1eM/Zv7V2cm3HM4Jc3JoASQAmgBFACKAFmroyDbjgZl7FMsuzjG8pYN9p7Q4wJoARQAigBlABKgJnrzRe/PrlZ9nqo3p8MCq5v7Z1rNiaAEkAJoARQAigBZr5wFjVjC9R1Gz77H5wsLpvc7N1B1ZgASgAlgBJACaAEmBmnPJZ+ypuLNtyOIOOGZExAl91PYwIoAZQASgAlgBLgkXHKK9RvBefyjn41Vtllbri2d/17rn/cmABKACWAEkAJoASYGUe/4wiMCaAEUAIoAZQASgAlgBJACaAEUAIoAZQAnf4A74nkFASR6m0AAAAASUVORK5CYII="},{"order":5,"category":"Product Solutions","commodity":"Peppers","equipment":"Sorting & Grading","language":"English","title":"AWETA | Pepper Sorting & Grading Machines","duration":"1:14","videoId":"4R4iRZtACzs","url":"https://www.youtube.com/watch?v=4R4iRZtACzs","thumbnail":"https://i.ytimg.com/vi/4R4iRZtACzs/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE2ElEQVR42u3dW47bMBBFwSjw/rc82YAJSGncbnJU9T2OnwcMGhR1/fz8/IHX++sjACWAEkAJoARQAigBlABKACWAEkAJoAT4D5/7f3pd126v/v5G2q8v/uvD77/N+w8vbvhNfPKJF3/0L8SaAEoAJYASQAmgBFj5FB/fdiBAcUJXHJgmnqj40SXeUeLbPOUXYk0AJYASQAmgBFACrHwS/+jsLK9tZJl47/efvbi7tvjw2d21icmsNQGUAEoAJYASQAmw8nnzm08cCJAY8J2yldWaAEoAJYASQAmgBPiVXj1FTRyBmtB2/Gvb1ffWBFACKAGUAEoAJcBBIlPUo4dxs+eN3n+i2Qvt205IsCaAEkAJoARQAigBxlWnqG++Brw4b03sGy2OVhMT5FN+IdYEUAIoAZQASgAlwMqDKeqbL/eelRjX3v/L4hDWmgBKACWAEkAJoAQ43dV25mZC4kr5DV9nYttp4uL9Db93awIoAZQASgAlgBKgbngvatt8sDjtnb3Uffaw1IS2wxCsCaAEUAIoAZQASoC6B1PUtjM3Z/e33n/vbQ9vG4MmZs3F31Lb925NACWAEkAJoARQAqxcp9zV/f6zJ4ZxiT2zxc+z+OKLn2fii0u8I2sCKAGUAEoAJYASoK66F/WrDTeT3je7ZzZxCGnbRtpTznywJoASQAmgBFACKAEeudruHbThyaSJgWnbELZth+nsWattU2lrAigBlABKACWAEmDlOmUY13bz+sSz3zd7IEDbSD3x7Paigv8dgRJACaAEUAKEPLiiv+06/Q1vNL/hwDTxOjc8daHtx2BNACWAEkAJoARQAqxcsxsANxxEtk0S267oL36bG566kPh9WhNACaAEUAIoAZQAK1fbNfVftV2SX3xH9x+eeJu/775eba/TFBX87wiUAEoAJYASoO6aPQrzq9nJ7OyxqsWHt21lLb73xBdnTQAlgBJACaAEUAKEXKfs8WzbzvnV7GbS4idfNPvJF1+nNQGUAEoAJYASQAlQt+O5qEeP7RID07apdOKLa/sxFD9kawIoAZQASgAlgBJgZXiK2vZEbUegJsy+zpdc+29NACWAEkAJoARQAqx8Ev9ocZ6VmJEdvW+0+ERtN6dqe3hizm5NACWAEkAJoARQAqxcL7nH0YNPpOs+VLPbY48+DKH4RNYEUAIoAZQASgAlwCORvaiJTYUb3qRow9MMTjmjoO3QBmsCKAGUAEoAJYASoO7BFLU45Gp7eHGa1nb8a0Lbi2+beLZNe60JoARQAigBlABKgJUHU9TZ3YtffZ3ltR1Cev8lHX3Tp+IvZMMZrjUBlABKACWAEkAJ8Ej1iv4Nb+A+e2Bo282Uil9HYto7e0l+cYZrTQAlgBJACaAEUAKsRM5FnR3Gtb344qbXDc8GTQx2ixL39bImgBJACaAEUAIoAR75vOR9bniOZ3EIe/80g+ItvBJzzMRNtOxFBf87AiWAEkAJoAQIecsUdcNDXdvmrRv+ZfE8geJ5uNYEUAIoAZQASgAlwCORKersJfmJHZHFS/Jnb7u04QELGw61rQmgBFACKAGUAEqAlSuxz7FNYmjY9kSz89bZb3PDaa81AZQASgAlgBJACbByze4bBWsCKAGUAEoAJYASQAmgBFACKAGUAEoAJcDB/gHhBPMXZkMmQgAAAABJRU5ErkJggg=="},{"order":6,"category":"Customer Stories","commodity":"Apples","equipment":"Testimonial","language":"English","title":"AWETA | Marco Rivoira, owner of Rivoira","duration":"3:32","videoId":"PL8q7VglStk","url":"https://www.youtube.com/watch?v=PL8q7VglStk","thumbnail":"https://i.ytimg.com/vi/PL8q7VglStk/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE0UlEQVR42u3dUW7jMAxAwdXC979y9wIRQC9BUmpmvpvGcfqggpDt9fPz8we+3l+nAJQASgAlgBJACaAEUAIoAZQASgAlgBLgPzzxH11rnXb0FRtp4x/z47t/fHnyOCvOfMXBX/0XYk0AJYASQAmgBFAC7DzJ17fdEODACV38hFSMVuNvNPtt3vIXYk0AJYASQAmgBFAC7DwVv3R2ltc2sqz47PF3j3/Mjz+ZfPns7tqKyaw1AZQASgAlgBJACbDzfPOHr5gktt1k4MCtrNYEUAIoAZQASgAlwK/01VPUij2ebcf50ewOU2sCKAGUAEoAJYAS4FcqmaLeMoy7ZQwa/8m2C+3b7pBgTQAlgBJACaAEUAKMy05Rf9814G0bVCv2jSZHqxVbbm/5C7EmgBJACaAEUAIoAXZeTFG/5HLvA6d+FePa+E8mh7DWBFACKAGUAEoAJcDtXkxRb7lhaNshVTxovm2OeeAJSZ46awIoAZQASgAlgBKgyPDTpSomiRWzvNlL3Wdvljr7vVsTQAmgBFACKAGUAOP6pqhtl6XH3z3+RrP3Bm0bgya/o+RJjr97xbDYmgBKACWAEkAJoATYWW17PNtGbBXPqZ9996S2Mx9/9wPHytYEUAIoAZQASgAlwM665YlAt9xzc3bWPOuWgak1AZQASgAlgBJACfBK9ulSbSrGi8kdpm0/WXFCDtwaXHF7h/i7WxNACaAEUAIoAZQAO+vqC+3jZoewFcd5y1lKvnvFwNSaAEoAJYASQAmgBHhlHXgX0avvixrXdq36LZuIk1+HNQGUAEoAJYASQAlQZLVdGB7/nXFXDyJnt14e+ImSHzP592lNACWAEkAJoARQAuysWx7gXjEwPXAra9v5nHXg3l5rAigBlABKACWAEmDnxdOl2jZ+fjS7STP+O9vmwldvZW27bYI1AZQASgAlgBJACZC32qZps5tJK/Y5tm0mrfg6kp999pAqjtOaAEoAJYASQAmgBNhZbQ+vT/7O3/dGbXf8rHh58hMlj7PikKwJoARQAigBlABKgJ0n+frkJs2KPZ4VV99/lDzO2an0gfdabfvirAmgBFACKAGUAEqAV56KXzo7Wq04pLbBbtsMN3mWkg68GYI1AZQASgAlgBJACbCzKi4Mr3iYUvyQPpq9K2vby+MOvB/u7P5WawIoAZQASgAlgBJg52l7p4odkRWXz8cP6cDJbNtMvOJ7r/hE1gRQAigBlABKACVA3ospasUsr+Ld4y+vmA9WfPa2Q7r6QVLWBFACKAGUAEoAJUCRF1PUtnlWXHKLaMVW1razNDuujX/2A0fq1gRQAigBlABKACXAK9kr+ttmeW1zzLYHNFXMcGcfc992r9X4y90XFfx3BEoAJYASQAmQV3Jf1NlhXNvBt13VPnvmK+4zW3FIyVNnTQAlgBJACaAEUALsPF/yOSseuxR/edshVeyErZhjHnhI1gRQAigBlABKACXAzrdMUQ+8qWvbvPXAnzzwfgLWBFACKAGUAEoAJcBOyRR19pL8th2R8XeffezSgTdYqDjz1gRQAigBlABKACVAkVWxz7HN7NCw7SakbXPMA78490UF/x2BEkAJoARQAoxbs/tGwZoASgAlgBJACaAEUAIoAZQASgAlgBJACXCxfx6F8yN2EM/NAAAAAElFTkSuQmCC"},{"order":7,"category":"Corporate","commodity":"Company","equipment":"Corporate Overview","language":"Russian","title":"AWETA | Corporate movie - Russian subtitles","duration":"3:20","videoId":"-ADqUTdXuMU","url":"https://www.youtube.com/watch?v=-ADqUTdXuMU","thumbnail":"https://i.ytimg.com/vi/-ADqUTdXuMU/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEyElEQVR42u3d0W6kOhBF0WHE//9y7vsVltxTOlU4vdbzJDR0tjwqgbl+fn7+wNf76xKAEkAJoARQAigBlABKACWAEkAJoARQAvyDe/+fXtf1tk+fuJF2/zQfj/7448XPmbjyiQ9/9F+INQGUAEoAJYASQAmwchd/vm1DgBdO6PYvSGK0un+g2W/zlL8QawIoAZQASgAlgBJg5U780tlZ3v7IsnjbaeLc949ePM3ij8/eXZuYzFoTQAmgBFACKAGUACu3S/A/xUli2yYDL7yV1ZoASgAlgBJACaAE+JVMUf9d28yxeCds2x2m1gRQAigBlABKACXArxSZov6+YdwLNwSYfdA+cSesNQGUAEoAJYASQAnwTtUp6pc8A57YazVx32hxtJp4zP+UvxBrAigBlABKACWAEmDlgynqNz/uPXvuiXHt/r8sDmGtCaAEUAIoAZQASoDTfTBFTdyPWbT/fqfEzDHx4dvmmInTfOFGsdYEUAIoAZQASgAlQN3w26USk8TEtHf2UffZzVJnv3drAigBlABKACWAEmDc1Xb34gvvWj1ly87EGLRt1vzCo1sTQAmgBFACKAGUAB+J7IuamLfuHygxc0zcM7t/Ronr2XZGxXO3JoASQAmgBFACKAHGXYmpX+J3Fp0yCpzd2DRxkWdvYd6/ntYEUAIoAZQASgAlwErf26VO2QL1Udtpzj4+v//jxUtX/KuzJoASQAmgBFACKAE6XW0jy9lpmpljw1UqHmj20lkTQAmgBFACKAGUACvVfVETr4+fnWO2/c7Z/VvbtJ2mNQGUAEoAJYASQAkQ8sYn+veP/qhtC9SExGnOXvm2Hy8O360JoARQAigBlABKgJW77UinbAjQ9rqt4r+cHVUnLvLsPbPWBFACKAGUAEoAJcDKfcoHLU7oZrd/TcyF215OlfiOZl+3ZU0AJYASQAmgBFACfKRvijo7NHw0+4qk/Uni7MTzhVsHJKbS1gRQAigBlABKACXAynXKLqKzj/k/art3MvG6rbaNCxK/M3GRrQmgBFACKAGUAEqAlas4jHt0ytais/9yX+I7ajtQ2+/0dinwvyNQAigBlABKgJDqE/2JOyLbBpFt+3gmJoltM9zEH0PxO/JEP/jfESgBlABKACVAp6vttUuPjt5PoHhGbfPWxJWfvRc1cZrWBFACKAGUAEoAJcDKPXv4Ux6fb5v2FkersyPLxIHazsiaAEoAJYASQAmgBFj5YIqamOUljl7U9vD+7Ief/TpeuB2BNQGUAEoAJYASQAmw8sEUtW2eta+4rWrbRpyzz6q3OWWGa00AJYASQAmgBFACfKTv7VJFs2+C2h+tFi9d8UDF+4VP2Wu1+L1bE0AJoARQAigBlAAfieyLOjuM2/9IsxuwJu7cfOFgt6htLwVrAigBlABKACWAEmDl/pLzTAxMi0/0J3687TTbzqjtI1kTQAmgBFACKAGUACvfMkV94SvpE8/pJ47edkaztzBbE0AJoARQAigBlAArkSnq7IuPijPH2Q1YE+feNtycfd2WNQGUAEoAJYASQAkQch09+Zq9pbFtE9K2jWLbvg73ooL/HYESQAmgBFACHOSavW8UrAmgBFACKAGUAEoAJYASQAmgBFACKAGUAAf7DxJ85ESciNAWAAAAAElFTkSuQmCC"},{"order":8,"category":"Corporate","commodity":"Company","equipment":"Corporate Overview","language":"French","title":"AWETA | Corporate movie - French subtitles","duration":"3:20","videoId":"-NtC5GpFQvE","url":"https://www.youtube.com/watch?v=-NtC5GpFQvE","thumbnail":"https://i.ytimg.com/vi/-NtC5GpFQvE/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE3klEQVR42u3dy47jOBBFwVZD///LNfuBBVCduJlkOWJdfql8QCNBSdfPz88f+Hp/HQJQAigBlABKACWAEkAJoARQAigBlABKgH9wr//pdV27vfv1jbQf3/zHh69/zPWHFzf8Jo584s0f/Q2xJoASQAmgBFACKAGe3MXHt10QoDiha3ufbaPV4gi47Sid8g2xJoASQAmgBFACKAGe3IknnZ3ltW07TXz29Vcvfsziw2d31yYms9YEUAIoAZQASgAlwJPbIfifxBbRolO2sloTQAmgBFACKAGUAL/SV09RN7xcafF9zu4wtSaAEkAJoARQAigBfqXIFPWUYdwpY9D1v2ybC2+4Y9eaAEoAJYASQAmgBAipTlF/3zngiYuQrh+6xKuvjywTp/mf8g2xJoASQAmgBFACKAGevJiifvPp3rOfPTGuXf/L4hDWmgBKACWAEkAJoAQ43YspamI/ZtHHVz9lQ2XbZtK2T7ThFRKsCaAEUAIoAZQASoC6Y+4u1TYfbBsWb7iZdPa/OXvuvzUBlABKACWAEkAJ8ORqm0623fho/dVPuWRnYgzadq3VxKsnjpI1AZQASgAlgBJACfBkx72os7dd2nC8mJggt32i4me3JoASQAmgBFACKAHGVfeiJraytu1JbBuDrpu9sGnR0V8GawIoAZQASgAlgBLgSXUv6uw4LHHB0LZLB5wyLE7Mml0XFfw6AiWAEkAJoAQ4yDU7TXvxRve7KmvbEHbDo5QYf89+Fa0JoARQAigBlABKgCcv9qJuuHfylBsfFQ9I2/+ozeyNpKwJoARQAigBlABKgFdeTFET48XEXxbNDiITk8S2/9HsrLk4UrcmgBJACaAEUAIoAZ5ciW19s6d7F9/nhme1z84xE9o+pikq+HUESgAlgBJACVA3PEVNmL1nVPE514/n7EnxsyNgZ/SDX0egBFACKAGUAJ2uxNbLjza8y9DszHH2hYr/uLZXT7xPawIoAZQASgAlgBLglbv4+NmJZ2JP4vqrFw9I4rO3jarXP1HiXmEf/9IZ/eDXESgBlABKACVASHWKmth+mDhb/KO2y5UWD11i4pmYzBbf/OyXwZoASgAlgBJACaAEeDK8F3X9ORN7UYvPObvxc8Npb+K7lNh2ak0AJYASQAmgBFACvHK13eNo9jZWG17YtG3euv4+Z29jNXtRV2sCKAGUAEoAJYAS4MmdeNLZe7Wv715cf/XZC7DOXmt19sIFzugHv45ACaAEUAIoAca9mKIWJ4mzD183exur2Te/4d7exMOtCaAEUAIoAZQASoBXXkxR266PuS6xbzSxlXX2XPU2bQPoxHNaE0AJoARQAigBlABP+u4uVVS87VLxEyXmg22XIyi+etuXIbFB1XVRwa8jUAIoAZQASoC6yHVRZ4dx68+ZuP97cdo7O4hMDHbb/nHFQ2dNACWAEkAJoARQAjy5v/nDJ+7FNPvqiRs0JeaYG74lawIoAZQASgAlgBLgybdMUTfcHps4Tz9x3YPEXybGoPaigl9HoARQAigBlAAhkSnq7I2P2nZErr/67G2XTpkgzx46awIoAZQASgAlgBLgyZXY59gmMTRse6HZoeHsUZo9ed+aAEoAJYASQAmgBHjlmt03CtYEUAIoAZQASgAlgBJACaAEUAIoAZQASoCD/Qd6Gv8pR0CegQAAAABJRU5ErkJggg=="},{"order":9,"category":"Corporate","commodity":"Company","equipment":"Corporate Overview","language":"Spanish","title":"AWETA | Corporate movie - Spanish subtitles","duration":"3:20","videoId":"lXQvTV6qKks","url":"https://www.youtube.com/watch?v=lXQvTV6qKks","thumbnail":"https://i.ytimg.com/vi/lXQvTV6qKks/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEvUlEQVR42u3da27qMBCA0Zur7H/L7QZiyeloHoZzflMIgU+uRia5fn5+/sHX++8UgBJACaAEUAIoAZQASgAlgBJACaAEUAL8wb3/0Ou6ph3940bax+PMeOT+IWWcz4wXCm5MPuUbYk0AJYASQAmgBFACvHIH/77sggAZo8DgaHXgqcs4+OBzDvyGWBNACaAEUAIoAZQAr9wZT1q2y3L/1TMGphlbWQeekM/7hlgTQAmgBFACKAGUAK/cn/eWynaY9v750c9pTQAlgBJACaAEUAIc5P6S9znwKqJBZVcesCaAEkAJoARQAigBvlzKFHXgePGUFzrlOY/+hlgTQAmgBFACKAGUAK9Ep6gDJ3SPgj/z98idRx79DbEmgBJACaAEUAIoAVZeTFFP+bV4732THn3JrtWjrydgTQAlgBJACaAEUAKsvJiilu1e3H/1R/svlDFv7b0A68CLumZsZc341lkTQAmgBFACKAGUACvNd5fqnSQGB6Zlu0GD096M4yz77X/ZmN6aAEoAJYASQAmgBFiJ/qI/Y54VfKGBY7uMsxQ8n/vH2cteVPDfESgBlABKACVAu+he1OA2yd4bHz0K7vHMePWBz5lxPve/IcFHWhNACaAEUAIoAZQAr9wDj6lsYHq0soulfsktp6wJoARQAigBlABKgJVr4J7EgTdo6t0JO3AQWXYbq7IZrjUBlABKACWAEkAJsPJiL2pwcLY/iCzbO9l7H6qyeWvGI8um0hmfuzUBlABKACWAEkAJ8MpVduuh3nsxlc0cg++994TsH3zGl6F3H641AZQASgAlgBJACbBy9f58/sWBtm69DA74TrkyadlxDvzWWRNACaAEUAIoAZQAK9fAieejo7de7ivbsXvKwLTsz60JoARQAigBlABKgJW666KWzciOnuFmjGvLRsDBDy7jz60JoARQAigBlABKgLi6vaiPen9oHzz4fQOvPFD2Nnu/IdYEUAIoAZQASgAlQNwxv+jfd8r+1lP0nk9rAigBlABKACWAEqDdxL2owRc6ei9qxnMOvGNV7+zemgBKACWAEkAJoAR4pe66qMHn3H+h3n2OwRcauDU449McuGvVmgBKACWAEkAJoARYeTFFPXrf6P6rlw0NM95mxgdXdki9l02wJoASQAmgBFACKAFWUvaiBpVN6PZfvfcH7AP39mZ8xL3beK0JoARQAigBlABKgJWr95Y+KW+p9f5Objn1588oY1jsuqjgvyNQAigBlABKgLiJe1H3ZYyAy8agZVczGHjZhIFfMGsCKAGUAEoAJYASYOUO/n3ZVtbg0DA44AuOVssuCNB7vdGyoXbwG2JNACWAEkAJoARQArxyZzzpwGHc/nFmXFa1920O/IgHnhBrAigBlABKACWAEmDl/uY3n7HDNGMzadkje89nxi2nrAmgBFACKAGUAEqAuA+copbdpz64lbXsBk37jyw7+N6P2JoASgAlgBJACaAEeCVlito7YguOQYPPmXFCei+WGjzOU75g1gRQAigBlABKACXAynXKLdQf9Q43X5zlqvtQZbzN4Ly17AoJweO0JoASQAmgBFACKAFWrqPvcQTWBFACKAGUAEoAJYASQAmgBFACKAGUAEqATr8ZEPMaakyJcgAAAABJRU5ErkJggg=="},{"order":10,"category":"Corporate","commodity":"Company","equipment":"Corporate Overview","language":"Dutch","title":"AWETA | Corporate movie - Dutch subtitles","duration":"3:20","videoId":"qb21CpGV2pk","url":"https://www.youtube.com/watch?v=qb21CpGV2pk","thumbnail":"https://i.ytimg.com/vi/qb21CpGV2pk/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEyklEQVR42u3d0W7bOhBF0arQ//9y7vuFBVAdzBnSWeu5qWXFGwwGNHX9/Pz8gV/vr1sASgAlgBJACaAEUAIoAZQASgAlgBJACfAP7vV/el3Xblf/cSPt+nXGfry44bfjzndc/CmfEGsCKAGUAEoAJYAS4JW7+POxAwGKE7rYxLPjbR59Sad8QqwJoARQAigBlABKgCd3x3/aMfEs/vj6KDC2obJ4SR3TyaNn4tYEUAIoAZQASgAlQJP7+95Sx97Jjjnm7Miy4zQDawIoAZQASgAlgBLgK33hFLVjDBo7RfSU3aDWBFACKAGUAEoAJcDv0TJFPXqj4vpws+NAgNhw85ccHWBNACWAEkAJoARQAtRVp6gbbmnsOG90divr+k3e8L2fsunVmgBKACWAEkAJoAR4cn3fAZez2zmPvqTZDarWBFACKAGUAEoAJcCeXuxFjT2kaPYB7qdsvYwNTGdvXewpWNYEUAIoAZQASgAlwJPhp0t1jMNmh4brF3/Kq284le64n9YEUAIoAZQASgAlwJOWc1Fnj9csTv02/PHiTe7YHnv0ANqaAEoAJYASQAmgBHjlOvq76tU3nzo64JQXKl5Sx2w09mGwJoASQAmgBFACKAGevNiLGnvQ/Ecd88GO6eT3DUzXXz22b9SaAEoAJYASQAmgBEjKnYta/Ab6hhtUY4cMFO9n7BDS2MC04xNiTQAlgBJACaAEUAI8aZmiFodcs8eqFi8pdj87dGw3jv1LawIoAZQASgAlgBKgydXxBPZ1p4zYZs8T2PDiY+/dFBX8dQRKACWAEkAJMK66F7U4DovtXly/+A1nuOs2PJX1lFtnTQAlgBJACaAEUAI8uU550PzsxPPovagvPg2jx6rGPjbWBFACKAGUAEoAJcAruadLbTjHjD0eqnjxsenkhgPT2O/ImgBKACWAEkAJoAR4cs2ezjk7nfxo9rlJxevs+HXEfnGx8wSsCaAEUAIoAZQASoBX7tmXj80cOy6pw4aPXdpwrNzxCbEmgBJACaAEUAIoAZ68mKJ2bACcndAVh3Gxf7n+7fvY0QEdPz47PbcmgBJACaAEUAIoAZ5cpzzj6KMNvym//o5mn+s1e5NjfKMf/HUESgAlgBJACVBX/Ub/7GPZ1398dpNmh9kJcmxrcPF3ZE0AJYASQAmgBFAC1FW/0R/bqDi7+XF2sBsbRHbc+Y7TDKwJoARQAigBlABKgKQXU9TiRsWijtM5OwZ8s9++X7/42K+j45I65q3WBFACKAGUAEoAJcCTlqdLxcS2iMbOKIjd5A3PPZg9IcGaAEoAJYASQAmgBHhSPRc1NvmKDfg6vj4/+131U15o9ogDawIoAZQASgAlgBLgyd3xn8aecdTx4x3vffZJUB2/o9gpAR9fqOPVrQmgBFACKAGUAEqAJ/f3vaWO6WTsIVrft7+142v+pqjgryNQAigBlABKgKTbLfifju+VdzzGKjZeLN6l2J23JoASQAmgBFACKAGatExRZ79TH/v6fOzpUrHtnLHHbXVspHUuKvjrCJQASgAlgBKgSXWKGtv8WLyk2ByzOEnseJuzA9MND0OwJoASQAmgBFACKAFeuWb3jYI1AZQASgAlgBJACaAEUAIoAZQASgAlgBLgYP8BZw7hXDP+s1UAAAAASUVORK5CYII="},{"order":11,"category":"Corporate","commodity":"Company","equipment":"Corporate Overview","language":"No subtitles","title":"AWETA | Corporate movie - no subtitles","duration":"3:20","videoId":"0e5rfuKi_cM","url":"https://www.youtube.com/watch?v=0e5rfuKi_cM","thumbnail":"https://i.ytimg.com/vi/0e5rfuKi_cM/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEzUlEQVR42u3d0W6cMBCG0VLt+79yel9hyXT0z5juOddJYEk+ORoZuH5+fn7B1/vtEoASQAmgBFACKAGUAEoAJYASQAmgBFAC/IPP/pde13Xa2Sc20u5/zNuj33578TwTVz5x8q/+C7EmgBJACaAEUAIoAVY+xe9veyBAcUKXGG7uX5DE0fcPNPvbfMtfiDUBlABKACWAEkAJsPJJ/NDZWd7+yLK47TTx2fePXvyYxW+f3V2bmMxaE0AJoARQAigBlAArH5fgL8VJYttDBg7cympNACWAEkAJoARQAvyXTFG3zM4cizth23aYWhNACaAEUAIoAZQA/6XIFPWbh3HFC7I/mZ290T6xE9aaAEoAJYASQAmgBDhTdYr6JfeAJ561mtg3WhytJrbcvuUvxJoASgAlgBJACaAEWHkwRbXDdEpiXLv/lcUhrDUBlABKACWAEkAJ8HZX2zM3ExJ3yh94noltp4mb9w/8vVsTQAmgBFACKAGUAHWvebvU7Cxv9lb32Yeltv02E9dz/7NbE0AJoARQAigBlAArV2LEduCu1VsHntL+ec7+jma/MnGVrAmgBFACKAGUAEqAlQd7URP7HGdfplSc0CUuyO3PLA52b0+pbbhZ/Oz7n8iaAEoAJYASQAmgBAi5ElO/tzzHM3JBAxPPxIESZmfi1gRQAigBlABKACVAyHXg+4jabmBvO/nZG9gT8+vZQfk+z0UF/x2BEkAJoARQAtRdBw7jEt/+4IoEbvPfl9ganDh627S37dJZE0AJoARQAigBlAArD56LWtx++Op564ED07bzbDN7m781AZQASgAlgBJACbByzU4nZ2/iPvA82x7/euAnKn7M4t+nNQGUAEoAJYASQAmwcr3lpvi28zzwdVuzDxlIaDtPU1Tw3xEoAZQASgAlQN114JbGotmHe+4fqO39TolPlPhjcEc/+O8IlABKACWAEuBM1+wezwN3rSZOft+r79Of3Qnr7VLgvyNQAigBlABKgJDIFPX+SF0D09mxXdvL62e/PfGJZi+yNQGUAEoAJYASQAmwch04y5t9tGjRgW9YajtQ20baxMZkawIoAZQASgAlgBJg5ZP4oW3Px9w/+oEPBCheugMnyIk/hsRFtiaAEkAJoARQAigBHrnecl953xXpGsK2zVtvHfik19mjWxNACaAEUAIoAZQAK8N7Ud+yofLW7Iu5iqfUduXf8jQDawIoAZQASgAlgBJg5cEUNTHLSxy9bd564O7aA18kVTzPtt+mNQGUAEoAJYASQAmw8mCK+pbdoG0bKt9yr3qbtrFy4mdaE0AJoARQAigBlAAr1Tv622Z5iacEJI5evHS3B0psEU3MmmcvcvH3bk0AJYASQAmgBFACrAw/F/XWgZPZxLbTA6e9icFuUeK9XtYEUAIoAZQASgAlwCMfl2DH/tguMfVrO3riK4ufqO2UrAmgBFACKAGUAEqAlW+Zoha3nRZ3mCZOqe3os5+o7Z1m1gRQAigBlABKACXASmSKOvvio+LM8cBtksXPPjuuPfABrNYEUAIoAZQASgAlwCPVKWrb8zHfckqzr0i6Nfu007bHv9qLCv47AiWAEkAJoAQIuWb3jYI1AZQASgAlgBJACaAEUAIoAZQASgAlgBLgxf4AIiLnIxFWD90AAAAASUVORK5CYII="},{"order":12,"category":"Corporate","commodity":"Company","equipment":"Corporate Overview","language":"German","title":"AWETA | Corporate movie - German subtitles","duration":"3:20","videoId":"vpK7yVIcnUE","url":"https://www.youtube.com/watch?v=vpK7yVIcnUE","thumbnail":"https://i.ytimg.com/vi/vpK7yVIcnUE/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE6UlEQVR42u3dUW7cMAxAwarw/a+cXsACpBIkpXjmu8mud/OggpDs8fPz8wc+76+PAJQASgAlgBJACaAEUAIoAZQASgAlgBLgPzzr/3SMcdq7X99I+/rmX398/TLXfzy44Tfjk89481f/hVgTQAmgBFACKAGUADNP8OfLbggQnNCVvc+y0WpwBFz2Kd3yF2JNACWAEkAJoARQAsw8Gb+0d5ZXtu0049rXXz14mcEf791dmzGZtSaAEkAJoARQAigBZp6PXGfGWfXXH88Y8N2yldWaAEoAJYASQAmgBPiVvjJFzdhMWjZzLLv9a9npe2sCKAGUAEoAJYAS4CIpU9RbhnFlD1Mqm+GWHbTP2AlrTQAlgBJACaAEUAKcKTpF/cgZ8Ix7rWbsGw2OVjOO+d/yF2JNACWAEkAJoARQAsxsTFE/ctz7wKPuGePajGu/+i/EmgBKACWAEkAJoASY2ZiiZuzHDFp/vlPwrHrGFZVtJl3/NoMOvFGsNQGUAEoAJYASQAkQ1/x0qYxJYsYJ9N6j7r03S+393oMfyPq1WxNACaAEUAIoAZQAM3VT1Iw7fma8+qvee4OWjUF777WasYnYmgBKACWAEkAJoASIew58Twc+TCnj1devPWMIe8u1Z3xx1gRQAigBlABKACXAlpFxUr737pxBZaPAj3x0GZPZjBmuNQGUAEoAJYASQAkwM8rGdmXntQ/8nb0H2DPuM3vgBtXgp2RNACWAEkAJoARQAsyMsmnaq94ZbvCFyu7fuvF13rwT1n1Rwf+OQAmgBFACKAHOtHFf1AP3Tpadaj9wYFr2PjPe0vr3XvbRWRNACaAEUAIoAZQAMxtT1N7z2mUjtt5BZMZlBq+obHNuxvt0oh/87wiUAEoAJYASIG5kbOsrO+6d8ZZ+381Sr34OVdmfjTUBlABKACWAEkAJMDOuvhXm+u/c+ETOe6Z87x1po39hrVtZrQmgBFACKAGUAEqAuKfslXoP2t+yPfb1d/buFy7bN9q7Z9aaAEoAJYASQAmgBJgZGTsiN14+Ydtp73ywdy9q2Y+vX3vwj6Fsg6o1AZQASgAlgBJACTBTtxe196R877h2/QNZf/Xg78zYCRsc15Y9L8uaAEoAJYASQAmgBNiSMkXNmKaV/c51ZdtOgx9y2en7A+9Ia00AJYASQAmgBFACxI1bzpWf+NldctD+Ve+tGNbfUtllWhNACaAEUAIoAZQAM3V7Udf/Ze/h/Ve9D33KOBTf+3lmXLsT/eB/R6AEUAIoAZQASTamqBmzvIxX/7IvP0jKmgBKACWAEkAJoARIsjFFLZtnrcvYIvp6mQdO/Q4cK5fdtCHjd1oTQAmgBFACKAGUADPRE/1ls7yP3CVgfYYb/Dp6b0Ia/IqD37s1AZQASgAlgBJACbCl+b6or3rvN1o2ri17zH3wkw8OdoOC429rAigBlABKACWAEiDu+ch1BkdsvcfS14eGGVtuM+aYvTuLrQmgBFACKAGUAEqALV+ZopadFg/OB1+VTSfL/mXGGNReVPC/I1ACKAGUAEqAJClT1N4HH5U9kr5sm2Tw2nsfC1Z22wRrAigBlABKACWAEiBJdIraO6E78C31PiLpVdmDpIK3f+2dSlsTQAmgBFACKAGUADOjd98oWBNACaAEUAIoAZQASgAlgBJACaAEUAIoAS72DytR/DvQzmfUAAAAAElFTkSuQmCC"},{"order":13,"category":"Corporate","commodity":"Company","equipment":"Corporate Overview","language":"Polish","title":"AWETA | Corporate movie - Polish subtitles","duration":"3:20","videoId":"","url":"https://www.youtube.com/@aweta-worldofsortingtechno2138/search?query=AWETA%20%7C%20Corporate%20movie%20-%20Polish%20subtitles","thumbnail":"","direct":false,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAXMAAAFzCAIAAABD2H7FAAAJH0lEQVR42u3dUW7DOAwFwPUi979y9wANsApYPkrRzHcT27LzYIGl9Pz8/PwD8Kf+NQSAZAEkCyBZACQLIFkAyQIgWQDJAkgWAMkCSBZAsgD8r9f6nz7Ps9vZv23ULp7n+ncW/3J9kDs+XjxQ8bEpHuiU7+y4Rxv+4ryzAGZDgGQBkCyAZAEkC3C5V/HzsQW6Y7Xk4inFyoenfGfH0G24LHxs6E75xXlnAcyGAMkCSBYAyQJIFuAer44v7agQxxQLohtWSddvx2z39iUHuuQX550FMBsCJAsgWQAkCyBZgHu8vu+SivW/9QrcbC35lO7t2HkWfV+zsncWQLIASBZAsgCSBUCyABlfWHXuaFZeN7sA8oYl3o7G4uLIx/qSLykwe2cBJAsgWQAkCyBZAMkCXK6l6nx0E3BHQfSUHuLijZu9zOJ3Fs9zdmX1Dcvb3lkAyQJIFkCyAEgWQLIA96hWnWPrEhdPKVZTjP3lulPqqbPjGWuVjjV/e2cBzIYAJAsgWQDJAiBZgIzn5kWA34/I6P6+sRJvx4E2rBDHTr54372zAEgWQLIAkgVAsgCSBTjXB73Ol/RovjVbEC2O59H3aHaR6lh1PPbxWMncOwtgNgRIFkCyAEgWQLIA93g23Mr3rQ13ay6efGyQY1XSDXU8iqdc0ey/SnhnAcyGAMkCSBYAyQJIFuAeuV7njsprUWyV6dmi4OzGzLHznF0aPfYozm4grdcZMBsCJAuAZAEkCyBZAH57NmwC3nC54FM2ez6lofyDB/Tk7ZY3vB16nQGzIQDJAkgWQLIAksUQAH/uVfz8KbXPYofo+oHWzVZzi98Zq47HzrPjHs3+W8Ps7fDOApgNAZIFkCwAkgWQLMA9ntnSaWxR5djCwrFS32x1fHa/5Nm+5NktxmO/o+Ige2cBzIYAyQJIFgDJAkgW4B7VfZ2Ljl4m+pQddmPfWbwdG5ZjO6694+MdvyP7OgNmQ4BkAZAsgGQBJAvAog+qzh2LFRfrasUDvf3LjjplrMwZK7LGGqA7HrBYT/bR1fHiKHlnAcyGAMkCSBYAyQJIFuAe1V7nYjF4w0rhulhRsOOUNlykuniZszt/F/+tITbIsf+08M4CmA0BkgWQLACSBZAswD2qvc5FR/d9nrIl9mz3dqzyevQC3Ufv/O2dBTAbAiQLgGQBJAsgWYDLvU450Y7Nno8+pVhb82wle3bz7OJfdnQbdzT9d9SnvbMAZkOAZAEkC4BkASQLcI+no0M0d/YNFbgNG4s7rr3jMjvEbkesaB37xc3+YL2zAJIFkCyAZAGQLIBkAe7xxAqisQLeKathr3+845Q2/M51sbs5+9R1/LhiB/LOApgNAZIFkCwAkgWQLMA9qitsxxZAnq2rxbbyLX68YxPljvEsfmfsimK/jo6G8tkGfe8sgNkQIFkAyQIgWQDJAtzj6SgKzjbCvjW7oPQpR4+ZXTe74+SLP5nZQe64du8sgNkQIFkAyQIgWQDJAtzj2XBj5lMK4d9X5jx6HfLZbYxj1dyOo3eckncWwGwIkCyAZAGQLIBkAe7RssL20dvZvrVhu/ApI7/hLsgxxccmtij9+jLmep0BsyFAsgBIFkCyAJIF4Ldq1TlWU5ztyS5ee/GKvm9B6djQndLrPDvyHUf3zgKYDQGSBZAsAJIFkCzAPZ6O2uf6xzd0dC15w57s4shXn+87HtrYw6DXGTAbAiQLgGQBJAsgWQB++6DXuaOtufidHSW0o+uUsY7b2W2MY6M0ux147KnruB3eWQCzIUCyAJIFQLIAkgW4xwdV5+J+tOtmC8xFGx5ow9J+x1MXO/qGJfMN28S9swBmQ4BkASQLgGQBJAtwj5Z9nYs66mqx7yyO0iml/VgTcMfJrz8Ms9uWx/rmO67IOwtgNgRIFkCyAEgWQLIA93hm146eba49pcja8Z0fPCKprujYFcUGJDaeep0BsyEAyQJIFkCyAEgWYNCzYZ0yVsA7ekHpjlGKnVLH3Sw6ZbvlU3rcvbMAZkOAZAEkC4BkASQLcI9Xx5fG6r6zjbCz5e23NmzDLY5nceQ3vHGntIlbYRswGwIkC4BkASQLIFkAFuV6nd/6vhWh1x19SvbzDtzNDVe/984CmA0BkgVAsgCSBZAsAL8N7+v8VqyTdf3jHwzofot+H307Os5zw/+0iPVPW2EbMBsCkCyAZAEkCyBZDAHw56orbG9Y7ioevePkO2qfsZEvFkQ3bJXesGRefOZnR8k7C2A2BEgWAMkCSBZAsgCXq1adY0Ws9QPFqrkxp+wEPFuG7zhQR306Vh2f3fXcOwsgWQDJAkgWAMkCSBbgHs9saSq27e5bGxaY189zdjz1EE+NUsd973hsvLMAZkOAZAEkC4BkASQLcI8nVpIsfmdRrEoa2114w5GPrYLecY82PM+OxztWivbOApgNAZIFkCwAkgWQLMA9Xh1fGlsZuFgY61hpOTZKxQGJLT0du0cdtyO2efb6ta+v2h17kr2zAGZDgGQBkCyAZAEkC3C5J1Z53XDd7NlTGr7x+y1nvWGP+4ZX1HHtHT8Z7yyA2RAgWQDJAiBZAMkC3OPZsCBavaTRxYpjHcwd33nzjtobLrsde+Y7Tsk7C2A2BEgWQLIASBZAsgD3+GCF7dmi4FuxxbQ3LDAXTz72nbMLns/+U0XxsZldnFyvM2A2BEgWAMkCSBZAsgAsqu7rPLvtbsfHi1W92A67sZHvONCGvbkdB9pwUfrY+vPeWQCzIUCyAJIFQLIAkgW4x6vjS4+up3b0Om/YJn70eRavqKNzvXig2MjHDuSdBZAsgGQBJAuAZAEkC3CP1yXXGWvxXD/6ug37pzuGLrYedaxvvmOQO4bOOwtgNgRIFgDJAkgWQLIAVHxh1Tm2LnGxkzXWP93RcRvbJ3u2nhr7Z4Xv28/bOwtgNgRIFkCyAEgWQLIA92ipOseWyI6dfEd76+y2u8XzjLULdxTCO+5R8do7jq7XGTAbApAsgGQBJAuAZAEyqlXnDXcC7jil2KrI63+5YcdtxyB3rLDdce2xo2+4vrd3FsBsCJAsAJIFkCyAZAEu9xzdlwx4ZwEkC4BkASQLIFkAJAsgWQDJAiBZAMkCSBYAyQJIFuBU/wEnvbRZgtaEKQAAAABJRU5ErkJggg=="},{"order":14,"category":"Corporate","commodity":"Company","equipment":"Corporate Overview","language":"English","title":"AWETA | Corporate movie - English subtitles","duration":"3:20","videoId":"G3GEolLx4mA","url":"https://www.youtube.com/watch?v=G3GEolLx4mA","thumbnail":"https://i.ytimg.com/vi/G3GEolLx4mA/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEz0lEQVR42u3dy47jIBBA0WHk///lnv3ISNClqoLknHXSfuWKFsL2+Pn5+QNf769TAEoAJYASQAmgBFACKAGUAEoAJYASQAnwC8/6R8cYp+3960La1/1cX3IbPMyyXcpYRNx76sp+IcYEUAIoAZQASgAlwJYn+P2yBwKsz9D1zvrdMuNZdjUP/IUYE0AJoARQAigBlABbnow/mrGcM2OXMlaDvn6yd5FmcOfLLkfvL8SYAEoAJYASQAmgBJh5Pu+Q1mfoMta3ZqyEvWUpqzEBlABKACWAEkAJ8JGebz74A59Mus40qDEBlABKACWAEkAJUCNlFvWWubwDn2EaXKAavFO+bHnsgb8QYwIoAZQASgAlgBJgJjqLeuBr2V9lzDmun5DgQ0iDs70ZW/+8X4gxAZQASgAlgBJACTCzMYv6eXeL9x5RcMoy+MmMY7/6F2JMACWAEkAJoARQAsxszKJmTMaVrYgsO6KyxaTrRxT8ZNnlyDj29a8bE0AJoARQAigBlAAzo2waNONvlk3CZhxRUMbU6vqGyq57xuUwJoASQAmgBFACKAG2pLxdquw5nutbX99Q8DDX9U6DZmyobG2vMQGUAEoAJYASQAlQaWTcMd37SvqyDa1/PXg+179edup6H4GacTmMCaAEUAIoAZQASoCZurdLZUwaft4Lr8oux/pJPvASZzy0wZgASgAlgBJACaAEmBm3rJ2sOyNVazyDW1939fR32ey5MQGUAEoAJYASQAkwM8qWNN7y0qfeVyTd8vUMZc9SMCaAEkAJoARQAigBtmzc0Z9xu/erA9e3Zkwvli07zZiqLjvz3i4F/jsCJYASQAmgBGg3el9n1Kt3fjB4kntPSO8nMy6HMQGUAEoAJYASQAkwM3oXfh44M5vxyM6yZ63e8iyF4I8hYz+NCaAEUAIoAZQASoCZ0Tsd1jvBVzbnGNT7cqqMC1c2WWxMACWAEkAJoARQAsQ9we/3Ph9zfesHPoR0/esZk4YHrhcuewSqMQGUAEoAJYASQAmw5avXombsfMpFuuSEZFxib5cC/x2BEkAJoARQArQbZfe/Hzhdm3JCz3tYanA/DzwhGZfYmABKACWAEkAJoASY2bijv3dJ4/ouZWyobM4x44h65zHXz1LvE2mNCaAEUAIoAZQASoCZ0fswyt7FpL0vhS/bpV63rEE2JoASQAmgBFACKAFmNtaiHvgiqbLVoOsnpHdm9sBJ2FteTmVMACWAEkAJoARQAsw0r0VNOaSbHx2wvvUDT0hwl3pnz40JoARQAigBlABKgJmUtahlMha9ZuxS75ugyiZhb3nhlTEBlABKACWAEkAJsOUJfr9skqvsxvADX15/4Mxsxo+hbH2rMQGUAEoAJYASQAmw5cn4oxmveg9uvWxqNWPrB8rYeWtRwX9HoARQAigBlABnej7vkMomN8tutM/YpbL1rUHeLgX+OwIlgBJACaAEaPc4Bf8pe4poxv3vr1sPTq0GD7PszBsTQAmgBFACKAGUAElSZlF7p8OCu5TxOIL1yc2MwwwuZb36uhsTQAmgBFACKAGUAHGjd/lhUNnN+70v0br6saoHnjpjAigBlABKACWAEmDLuHr9IBgTQAmgBFACKAGUAEoAJYASQAmgBFACKAE6/QNl+9UFUjPakgAAAABJRU5ErkJggg=="},{"order":15,"category":"Corporate","commodity":"Company","equipment":"Corporate Overview","language":"Italian","title":"AWETA | Corporate movie - Italian subtitles","duration":"3:20","videoId":"5ofD9tXWnJk","url":"https://www.youtube.com/watch?v=5ofD9tXWnJk","thumbnail":"https://i.ytimg.com/vi/5ofD9tXWnJk/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEvUlEQVR42u3dWW7cMBBAwSjQ/a/sXEAEqDR6oVX1PZ5FngcOCIq8fn5+/sDn/XUJQAmgBFACKAGUAEoAJYASQAmgBFACKAH+w73/0Ou6pr37x4W0j+8z45H7bynjema8UHBh8infEGMCKAGUAEoAJYAS4JU7+PdlGwL0TgVmfMyM58x488HnHPgNMSaAEkAJoARQAigBXrkznrRslWXw1cumFwdekIz3eco3xJgASgAlgBJACaAEeOX+fR8pY34wY43nKetbP3L+mDEBlABKACWAEkAJsHJ/5HOW7XZapmznAWMCKAGUAEoAJYAS4ONSZlF75/IGntpU9ubLnvPob4gxAZQASgAlgBJACfBKdBZ14Azdo+Ba1ODWoh955NHfEGMCKAGUAEoAJYASYOXFLOopd4ufcr5T0MDnPHo/AWMCKAGUAEoAJYASYOXFLGrZ6sX9V3+0/0LBBZWPf56xSLP3OYMylrJmfOuMCaAEUAIoAZQASoCV5tOlymYSMxaolq0GzdiOIKjs3v+y2V5jAigBlABKACWAEmDlylgimjHzVbY75ynzg71LWYMvNPB/ZEwAJYASQAmgBFACrETv6A8+ct/ArQPKXn3gc/bOzGZ8ImMCKAGUAEoAJYASYCV6ulTZRpy9Z8pnbAgQ1LsOt/d/ZC0q+HUESgAlgBJACVCp+Y7+3q0wy9bMll3Puu9NwoRp77/DmABKACWAEkAJoARYSbmjP6h3d86yc6gGLs7df+QpGxcYE0AJoARQAigBlABxd+/Ll61ePOUUrN7734Mfs+z/vv+cxgRQAigBlABKACVAXMosau9MYtkt5GU7k2Y859EbxTpdCvw6AiWAEkAJoASoFJ1FHXj/e8YpWMFFr2UXeeCRU7273NoXFfw6AiWAEkAJoASIuwbOu+0rW7UavcpVizSPXnLrdCnw6wiUAEoAJYASYKar90if3mnQ3mOseo+HOmVit2z625gASgAlgBJACaAEWLmOXnr5aOAt5L0XpOwil63tNSaAEkAJoARQAigBKqWcLlU2xVa2AWvZktuyizzwJKiMlcXu6Ae/jkAJoARQAigB4l7Mog6cSQwaOBFZtjR44N61xgRQAigBlABKACXATC9mUYOrAntv9+7dQbX3z4MXeeA0aMarGxNACaAEUAIoAZQAK3VrUTNeqGwSdn8mMWOyuPe8rFNmkJ0uBX4dgRJACaAEUAIkuU45/OfFR3IDe76MDW0zJovtiwp+HYESQAmgBFACxE1ci7qvbN4tY2a27GStshfq3TbBmABKACWAEkAJoARIcgf/vndj0/23FJzgy3jO/Y9Z9j57N2ANPmfwzRsTQAmgBFACKAGUACt3xpMePRm3/4l616L2KtsMwZgASgAlgBJACaAEaHd/5HNmrBvdF1xMWvbIjI9ZtiGAMQGUAEoAJYASQAmQ5BfOovaeGTXw3v/9R5a9+d7/pjEBlABKACWAEkAJ8MoV3HeydzZt4MlFGRdk4Aas7ugHv45ACaAEUAIoAb4juha191z14FvqXTe6/5YyNmDNmDDNOLEqeJH3P6YxAZQASgAlgBJACbByHX3GERgTQAmgBFACKAGUAEoAJYASQAmgBFACKAE6/QP/idsve9enCQAAAABJRU5ErkJggg=="},{"order":16,"category":"Customer Installations","commodity":"Apples","equipment":"Sorting & Packing","language":"English","title":"AWETA | Unifrutti Apple sorting & packing line","duration":"3:38","videoId":"0lg5yggn-T0","url":"https://www.youtube.com/watch?v=0lg5yggn-T0","thumbnail":"https://i.ytimg.com/vi/0lg5yggn-T0/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEv0lEQVR42u3dUW7jMAxAwdXC979yegELkMuSlOKZ76ZN3D6oIGR5fD6ff/B6/10CUAIoAZQASgAlgBJACaAEUAIoAZQASoBfuNa/dIyx27vP2Ei7/jFvf/rty4PvM+PKZ7z5o/9CrAmgBFACKAGUAEqAmSv4+rIDAYITurIBX9lodf0H9f42T/kLsSaAEkAJoARQAigBZq6Mb9o7y+vdTLrhvtHbrwy+vHd3bcZk1poASgAlgBJACaAEmLne/OEzJollhwxsuJXVmgBKACWAEkAJoAT4Sm+Zoh49cwzuhC3bYWpNACWAEkAJoARQAnyllCnqKcO44L3/GRdk/S313mhfdkGsCaAEUAIoAZQASoB20Snq990DnnEI6fqly/jp6yPLjC23p/yFWBNACaAEUAIoAZQAMw+mqG++3bv3s2eMa9e/MjiEtSaAEkAJoARQAigBTvdgipqxHzNo/flOG26oLNtMWvaJNjwo1poASgAlgBJACaAEiGvei5oxScwYmPZOZnsPS81Qdj3XP7s1AZQASgAlgBJACTAzTnn+e3DE1rtJMyhjDJoxLC77W8q4StYEUAIoAZQASgAlwMzondAFX162b/SUYfH6m8+48sFLl/GJrAmgBFACKAGUAEqAuJEx9SubzK4ru6vdntlDf3HWBFACKAGUAEoAJcBM9OlSQRlbGo/etdp7+3zw5WUH2mZcJWsCKAGUAEoAJYASYMa5qH/85nu3XpaNgDO+p3NRwX9HoARQAigBlAB7erAXtXdguuGD5je8Vz1jDJqhd2BqTQAlgBJACaAEUAI8Er2jv2ynYdmIrXcQmfExyz5R72w0OHy3JoASQAmgBFACKAFmRu8D3NeV3epeNssru6v9Jc+hCv42rQmgBFACKAGUAEqAmZFxc3TZI5J6v+eGR7X2DouDyo6MsCaAEkAJoARQAigBHhm9z00qe3z8gyvS+misU4abZT89431aE0AJoARQAigBlACPXMHXb7ihsvchRb2Xrnc7Z9mO3dvv6VxU8N8RKAGUAEoAJUCSK+ObbvjkovX3WTaZ7f2ep+wsLjuN15oASgAlgBJACaAEmEmZogb3OW44xwy+z7IxaNne3g33t7qjH/x3BEoAJYASQAmQZJQdQvqS80Z7r+e6o58ulfExrQmgBFACKAGUAEqAmeY7+svu1w6OQctOUA2OVnuPqe397O7oB/8dgRJACaAEUAIkGb1PWEr5SK23upedi1r28vXv2fs7Cr5PawIoAZQASgAlgBJg5sFe1LI9ievK9o1uuHNzw/F372Gp1gRQAigBlABKACVAkugd/b23uge/snffaPBRTsFPdMoG1eDL7UUF/x2BEkAJoARQAsQ1n4t6q3f3YtkBrL2P21q/SsHBbsYvLuPSWRNACaAEUAIoAZQAM9ebP3zvffoZT4LK2AnbeyZs2VuyJoASQAmgBFACKAFm3jJF3fBQ196TB3q/csPzBKwJoARQAigBlABKgJmUKWrvg49OOe207OCC3gnyhm/JmgBKACWAEkAJoAR4JDpFPXqP54Y/PWPe2ntGwYbnCVgTQAmgBFACKAGUAI+M3n2jYE0AJYASQAmgBFACKAGUAEoAJYASQAmgBDjYD8Fa6jX+4uZAAAAAAElFTkSuQmCC"},{"order":17,"category":"Customer Installations","commodity":"Apricots","equipment":"Sorting & Packing","language":"English","title":"AWETA | Apricots - Albifrutta","duration":"1:55","videoId":"qq_Ps1Vrylk","url":"https://www.youtube.com/watch?v=qq_Ps1Vrylk","thumbnail":"https://i.ytimg.com/vi/qq_Ps1Vrylk/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEsElEQVR42u3dW47jIBBA0WHk/W85s4EgwZSqCuJzvvOw3bmihbAZn8/nD7zeX5cAlABKACWAEkAJoARQAigBlABKACWAEuA/POsvHWOcdvRfF9J+Pc6MV64fUsb1zPii4MLkW34hxgRQAigBlABKACXAlif4/rIHAmRMBQanVg+8dBkHH/zMA38hxgRQAigBlABKACXAlifjQ8tWWa5/e8aEacZS1gMvyO/9QowJoARQAigBlABKgC3P751S2fxgcC7vlvWtL9l/zJgASgAlgBJACaAEmHlecp69Sy8zlD15wJgASgAlgBJACaAEeLmUWdTeubzg3Gjv1GrGt1+96ZMxAZQASgAlgBJACdAuOot6y3LO4HNRvXLllVf/QowJoARQAigBlABKgJnxknvAy7YzyviiWz7TmABKACWAEkAJoAT4SaNsS/qMjea/ylh6uf5FwTM68DOjv7CEpawZvzpjAigBlABKACWAEmCmeXepjCnL9c888AmqGbO9GcdZdu9/2bZgxgRQAigBlABKACXAzDW7S61PsfV+e8bby/4cBz7DtGxq1ZgASgAlgBJACaAEmGneXap346PgGd1yS37vHG7vL8SYAEoAJYASQAmgBIjbmEXtXXp54BM/e2WsMO3d26r3F2JMACWAEkAJoARQAsykrEUt27WpbCeo3n2ognrP/Zbpb2MCKAGUAEoAJYASYGZjFrXsoZllayd7z6hs6WXGK285eGMCKAGUAEoAJYASIG70bj3UO3FWtv/7LQ9LzbhKt+zBZUwAJYASQAmgBFACzIwDb59f//aypZfBCb4Dn0xaduWDh1T2qzMmgBJACaAEUAIoAWaiz0Utm3Ncf3vvMzcPXLEbPM4D16J+faXdpcB/R6AEUAIoAZQAScYtCxXL1o0Gz73XLc896P2FGBNACaAEUAIoAZQAW0bv9GLvA0PLpkEPfPJA2TTogROmxgRQAigBlABKACXAlrrdpXpn/YLHuXFBz1ugWnaVereHMiaAEkAJoARQAigBkjTf0d+70XzwMw/8oqtnpd3RD/47AiWAEkAJoAQ408buUgc+XjPD1Sth1/9wZTfa9567MQGUAEoAJYASQAkQN2654fr70b9436TgIfVe5PUvyriexgRQAigBlABKACXAltG7F9OBGx9tXLuqTbSCh3TLk17LJkyNCaAEUAIoAZQASoAtd69F/X5Krc8GveXBBRmnmfE3Wn978DiNCaAEUAIoAZQASoCZuueiZsi4Wzzj7cGDD/45yr6obG7UmABKACWAEkAJoASo9ATf33uv+voh9T4loGy6NnicB24PVTYJa0wAJYASQAmgBFACzDwZH3r1Xu1l5/7mfb0OvCDGBFACKAGUAEoAJcDM8+aTP3Abq95XBl39TFhjAigBlABKACWAEmDmB2dRy+79D94pX7ZBU/DJAxkHH/zDGRNACaAEUAIoAZQAlVJmUXtvzV6fCjxwp/j1Lyp7WGrwOG/5LRkTQAmgBFACKAGUADPRWdQD79cum9wsm28NrpkNbnhVpneu2ZgASgAlgBJACaAEmBlX73EExgRQAigBlABKACWAEkAJoARQAigBlABKgE7/AKJN4QJVyvmKAAAAAElFTkSuQmCC"},{"order":18,"category":"Packaging Solutions","commodity":"Cucumbers","equipment":"Tri-pack Packaging","language":"English","title":"AWETA | Tri-pack Cucumbers","duration":"1:33","videoId":"oWV2CofmlQU","url":"https://www.youtube.com/watch?v=oWV2CofmlQU","thumbnail":"https://i.ytimg.com/vi/oWV2CofmlQU/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAExUlEQVR42u3dWY7bMBBAwSjQ/a/sXMACyDR6oVz1PV4k+4GDBi1dn8/nD/y8v04BKAGUAEoAJYASQAmgBFACKAGUAEoAJcB/uNf/9Lquae/+60ba9fcZfHjwOdd3AQcfHvyIg+9z4DfEmgBKACWAEkAJoATYcgcfX3ZBgIzZaMbU75SJZ9mnOfAbYk0AJYASQAmgBFACbLkznjRjO2dQcIto8C97N2lmHOb7viHWBFACKAGUAEoAJcCT+32HFJzQBSeJGb9/P2UrqzUBlABKACWAEkAJ8Er3Lx/8wCuTrjMGtSaAEkAJoARQAigBaqRMUU+Z5a0PIoNHFPxN/fpJztiHm/ERD/yGWBNACaAEUAIoAZQAT6JT1IG3Zf8qOHMsu4JqxuVKM179fd8QawIoAZQASgAlgBLgycYU9X2/Fu+9w1LGYHf9L8uOyJoASgAlgBJACaAEON3Ve23Qsh2RZc+ZcZgZd6zqPXW9J9maAEoAJYASQAmgBNgS3Ys6cLTaOzANHmbwhJwy8Vw/zLKNtNYEUAIoAZQASgAlwJONKWrZ1K/s1Xs3fr7vhTKUze6tCaAEUAIoAZQASoAnV8b+wa/Kbknfu2+07BfoZaeubCrd+3FYE0AJoARQAigBlABP7rJXyrjVe+9FXXv1TifLXii4hdmaAEoAJYASQAmgBIi7ejc/rj9845AO2eMZfPV1A7cb935DrAmgBFACKAGUAEqALVfZfsz3zQcznvOUhx/9GVkTQAmgBFACKAGUAFtS7i4V1LsXtWzfaNnIcuA9o8q+DNYEUAIoAZQASgAlQNz1IzdwL3t49PNoPcm996HKePPWBFACKAGUAEoAJUBcyt2lyjaTDryGae/7DP5lcLgZ3PDbO0G2JoASQAmgBFACKAGeRKeoGUPDU7aInvJCGdPJ981brQmgBFACKAGUAEqAJxtT1OAsL7h3cuDuxYwLsK5vEc34ONYPM3hEGV8wawIoAZQASgAlgBIgydV7cc+yWV7wOYMvVHY+B77PU0ar1gRQAigBlABKACXAk6t3jrn+QhmXKx14mOsvNPAs9d5yyt2lwH9HoARQAigBlABJ6n7R/9X64GzgzevX32fvZUDL5phlXxtrAigBlABKACWAEqDS1TvkKvudftk2yYF3ggrqvSJt2cdhTQAlgBJACaAEUAI82diLOvC27Ov3oQoeZvBOUEG9V3odONgNniVrAigBlABKACWAEmDLdcoPrjcOqWqO2bsfc+AJCb6ljMu/WhNACaAEUAIoAZQAcXV7UTME97eWvaXeO0GVDWF7D9OaAEoAJYASQAmgBEhyBx9fNuQqu6N98NIBGTPHgZPZjC9D2f5WawIoAZQASgAlgBJgy53xpGVXUA2++tHXMO2V8ebtRQX/HYESQAmgBFACzHS/75DK7upe9kP7o/e3DvzgrAmgBFACKAGUAEqALfcvH3zGwLRs6rf+6sHR6voJCSo7ddYEUAIoAZQASgAlwJaUKWrZr7Az3lLGxs/14WbGYfZeOmDgl8GaAEoAJYASQAmgBNgSnaIOvLjnKftGy978KR9cxglxdynw3xEoAZQASgAlQNx1ylZBsCaAEkAJoARQAigBlABKACWAEkAJoARQAozzD30h5wseT8TVAAAAAElFTkSuQmCC"},{"order":19,"category":"Customer Stories","commodity":"Apples","equipment":"Testimonial","language":"English","title":"AWETA | Testimonial Borton - USA","duration":"4:07","videoId":"3E_M0L3pM2k","url":"https://www.youtube.com/watch?v=3E_M0L3pM2k","thumbnail":"https://i.ytimg.com/vi/3E_M0L3pM2k/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEtklEQVR42u3dUY6jMBBAwfWK+185ewEsmW11tw1V35lASJ48sowZv9/vD3zeX5cAlABKACWAEkAJoARQAigBlABKACWAEuA/XOsvHWPsdva3C2lvzzPjleunlHE9Mw4UXJh8yi/EmABKACWAEkAJoAR45Ar+fdmGAMGpwPU/X59a3fDSZZx88D03/IUYE0AJoARQAigBlACPXBlvWrbKcv3owbWoGQc65YK87xdiTAAlgBJACaAEUAI8cr3vI/VOmAbPM+Ozb/iexgRQAigBlABKACXAQa6PfM7g1OqGM4llOw8YE0AJoARQAigBlAAflzKL2juXl3Fb+im3uvee/Cm/EGMCKAGUAEoAJYAS4JHoLOqGM3S3yrYrzdiV9ZRXHv0LMSaAEkAJoARQAigBZsZH7gEve5xR2czshu9pTAAlgBJACaAEUAK80ih7JH3Gg+ZvZSy9XD9Q8BNt+J7RX1jVc72CBzImgBJACaAEUAIoAWZ2nEX9yC3k6zIWk5adUtn3bkwAJYASQAmgBFACJGl+utT6VOD6FFvGvNvR84NlX0cGa1HBf0egBFACKAGUAO0ezKL27g26fqCyO/pPuSW/dw53w01djQmgBFACKAGUAEqAR67ew2fsTLrhgsqySxf8mBkT0Kc8h8qYAEoAJYASQAmgBJiJzqKWzdCVHb3sz8sEj162GtS+qOC/I1ACKAGUAEqAPT2YRe19eH3Ggcr03qef8cpTVsIaE0AJoARQAigBlABxo2y301tls35l85jrHzN4oN6TL9sMwVpU8N8RKAGUAEoAJUC7UbaoMHqirQ+SCn7M3inL3kWvvZfOmABKACWAEkAJoASIG70znhl/nnGep8zMnrKlbMbXETy6MQGUAEoAJYASQAkwk/J0qYzpxd4ptrL7ysue2lSmbLbXmABKACWAEkAJoARIMjZcKrjhEtENT/6UNbPrv6WMi2xMACWAEkAJoARQAsSNDVcFBvVuHXDKVcq4yL0zs8YEUAIoAZQASgAlQJLRO3V1f06t+6LeylgRmTHnePT+rb1fhzEBlABKACWAEkAJMPNgX9SyWb+yo6+fUtkK0w0fopXxCymbKDcmgBJACaAEUAIoAeIezKJm3Opedvt877Rd2exkxhdX9giv3l1ujQmgBFACKAGUAEqAmZR9UctuNj9lC9Te6dr3bX2bcZGNCaAEUAIoAZQASoCZHfdFjX6k1iWNZQfq1bswOWP+2pgASgAlgBJACaAEmKnbFzVDxr3q65+9bCFt8Os4ZduE3h+YMQGUAEoAJYASQAkwcwX/fsOtRTPmRjMeCh88pfXPXrY4N+PHUDYJa0wAJYASQAmgBFACzFwZb7rhZFzGJ+pdi7rhBQnqvSDGBFACKAGUAEoAJcDM9ZHPGZwGLds6oPeVQcFp5d4JaGMCKAGUAEoAJYASYOaFs6gZyySDE3y99/5vuHFB8NJlfMXGBFACKAGUAEoAJcDMyNhFNOVEW59c1Du9WDYJ28sd/eC/I1ACKAGUAEqAPY1THqF+65SdScsejdX7nr374Qbnmo0JoARQAigBlABKgJlx9DOOwJgASgAlgBJACaAEUAIoAZQASgAlgBJACdDpH+CD5A7rjrF3AAAAAElFTkSuQmCC"},{"order":20,"category":"Product Solutions","commodity":"Pomegranates","equipment":"Sorting & Packing","language":"English","title":"AWETA | Pomegranates","duration":"1:36","videoId":"1R8eKvjSYOU","url":"https://www.youtube.com/watch?v=1R8eKvjSYOU","thumbnail":"https://i.ytimg.com/vi/1R8eKvjSYOU/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEyklEQVR42u3dW24bMRBFwUyg/W/Z2YAIUGncbtKq+patefiABsHhPD8/P3/g6/11CUAJoARQAigBlABKACWAEkAJoARQAigB/sNr/6PP85x29ImFtPun+fbb3/548TgTVz5x8Ff/hRgTQAmgBFACKAGUACuv4s+3bQhw4Azd/gVJTK3uf9Hs3bzlL8SYAEoAJYASQAmgBFh5JX7p7Fxe25Rl4tz3v33/NN9+svjjs6trEzOzxgRQAigBlABKACXAyuubTz4xk9i2ycCBS1mNCaAEUAIoAZQASoBf6eUS7JidcyyuhG1bYWpMACWAEkAJoARQAvxKkVnUqyfjbtkQYPZB+7YLYkwAJYASQAmgBFACjKvOov6+Z8ATm5DuX7rEt+9PWSaW3N7yF2JMACWAEkAJoARQAqx8MIv6JY97Hzjrl5iu3f9kcRLWmABKACWAEkAJoAS43QezqIn1mEX773dKHFLiRfNt85gHXpDipTMmgBJACaAEUAIoAUKuebtU2xuW9r+97VH32c1S2+7m7GkaE0AJoARQAigBlAArfU/0t+03mjC7N2jbNOjsXquz992YAEoAJYASQAmgBFh52p4BT0wFtr2nPjG9mLjIxStfPKPZuVFrUcF/R6AEUAIoAZQAIc/s495t825tp9l2nL/vLVizN86YAEoAJYASQAmgBFipvl3qrcTMV3F6MXHwiVWrs8dZvO+JP4a2bzcmgBJACaAEUAIoAVaetsm46oGOzuHesmb26pWws3+KxgRQAigBlABKACXASvXtUm3rMQ980fyBz6of+GKutm1qjQmgBFACKAGUAEqAkOG1qLe8sSqh7Yn+4t0sHtLs8lhP9IP/jkAJoARQAigB6p5bJiJnn9MvnubsZqlf8h6q4p+NMQGUAEoAJYASQAmwUn271IGPpR/4CHnid85epeK5H7i9gzEBlABKACWAEkAJsPIcuMaz7YtuWUxavCBFV69vNSaAEkAJoARQAigB6p7ZVZYHbpo5uy9q20W+5b63zUobE0AJoARQAigBlAArw0/03/IC98R8a2IqcP93tl26xH1P3A5jAigBlABKACWAEmDllfilBy5+bHt9fNsizQNX1ybuZttmCMYEUAIoAZQASgAlwMoz+1B82zagB37RgZshXD0zW7wdxgRQAigBlABKACXASmQt6v68W9u0XdsGrEWJJbfFC3LgRrGJ4zQmgBJACaAEUAIoAVY+mEWd3QL16hdJtZndKLZ4nMVPGhNACaAEUAIoAZQAIdW3S816O5d34FLWtnOfdcscrjEBlABKACWAEkAJ8JHqE/2zj7rvfzKxDWhiT9j9fQ+Kt6PtdVuJW1y878YEUAIoAZQASgAlwEci+6IeuAlpYsJ0/+CLe8LOXvnixG5R4h4ZE0AJoARQAigBlAAfeX3Jebbti5pYN7o/aTi75Lbt3VaJQzImgBJACaAEUAIoAVa+ZRY1Mbl54CEl3tqU+OSB+wkYE0AJoARQAigBlAArkVnU2Rcfzc45tj2BXvz2xMEndo81JoASQAmgBFACKAHGPYk5xzazSxrbNiFt2yi27XYkLrK1qOC/I1ACKAGUAEqAkGd23SgYE0AJoARQAigBlABKACWAEkAJoARQAigBLvYP+hzSI5y4dkAAAAAASUVORK5CYII="},{"order":21,"category":"Product Solutions","commodity":"Limes","equipment":"Sorting & Packing","language":"English","title":"AWETA | Lime Sorting & Packing line","duration":"2:36","videoId":"88hdueIwEbA","url":"https://www.youtube.com/watch?v=88hdueIwEbA","thumbnail":"https://i.ytimg.com/vi/88hdueIwEbA/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE0UlEQVR42u3dW27dMAxAwbrw/recbsAC5BIkxXjmOzf3lQMFhCxfPz8/f+Dz/voIQAmgBFACKAGUAEoAJYASQAmgBFACKAH+w73/o9d1nfbq9zfSPr74x4fvv839hwc3/GZ88hkvfvRfiDUBlABKACWAEkAJsHIHH192IEBwQlf2OstGq8ERcNmnNOUvxJoASgAlgBJACaAEWLkzfmnvLK9s22nGe99/9uDbDD68d3dtxmTWmgBKACWAEkAJoARYuT/yPjNGgY8yfueUrazWBFACKAGUAEoAJcCv9JUpatkRqGUv/lHvDlNrAigBlABKACWAEuBXSpmijh7G9W5Q3Z/M9l5on7ET1poASgAlgBJACaAEOFN0ivqRa8AzzlrN2DcaHK1mbLmd8hdiTQAlgBJACaAEUAKsvJiifvly714Z49r9nwwOYa0JoARQAigBlABKgOmusjM3M2RcKX/g68zYdppx8f6B37s1AZQASgAlgBJACRA3Zi9q7yyv91L33sNSy77NjA9k/71bE0AJoARQAigBlAArL6aoZWduZowsg0PY3rNBy8agvWetZjy7NQGUAEoAJYASQAkQd025q/v+s5dd1Z4x4CvbSBv8PMs++bK/JWsCKAGUAEoAJYASYCVlitp7WOq+ssFuxkua8nn2TmZd0Q/+OwIlgBJACaAEiBtzd6myAwHKHp7xRMEvbv/hwS8u+lfrXFTw3xEoAZQASgAlQKGrdxhX9vAXn8jkmeOBO2GnHBlhTQAlgBJACaAEUAKsvLi7VNm2094bzffurj3wxZcdHdB7xq41AZQASgAlgBJACbDyYoraezOlAzc/Zsh4mweeulD2xbmiH/x3BEoAJYASQAkQdx14h6VHoy/en3Koa5kDN/xaE0AJoARQAigBlAArY+4uta/3TvHBj67sky97R2WzZmsCKAGUAEoAJYASIEnduahTNr2W2Z8PTrnNfdkBrBmjVWsCKAGUAEoAJYASYCVlL+qLp0+4p3zviZ8ZGyoPfHjZ11E2u7cmgBJACaAEUAIoAVaap6h173Py0aJlu0GnfJsZf5/WBFACKAGUAEoAJcDKPeWFBmdkZVsayzZ+lh1TO+XQBlf0g/+OQAmgBFACKAGSzN6LeuDhngfOW/dfZ9lhCBnvKPjs1gRQAigBlABKACXASt1e1N5r6qdc6p6x5Tb4RFO2sgZfpzUBlABKACWAEkAJsPJiihoccpU9vHc+eODm3LIbSQVfZ/AnrQmgBFACKAGUAEqAJC+mqL13WHr0OMsrO52z9z5UB94JqmysnPE7rQmgBFACKAGUAEqAlegV/b2Xugd/cv8dPf7O4Gg1+ETBryNjBNx7SX5whmtNACWAEkAJoARQAqyknIs65RDS4IvPGBr2DiIzBrtBwam0NQGUAEoAJYASQAkQd3/kfR54jmfGSa8ZO2Ez5pjBzzPjJVkTQAmgBFACKAGUACtfmaIGh5tlZ63uv6Tg7+z9yQNveGVNACWAEkAJoARQAqykTFF7L8kPTujKLoovu+1S7/bY/YdbE0AJoARQAigBlABnik5RDxyHlZ3KmjGEzZi39p52euB5AtYEUAIoAZQASgAlwCtX775RsCaAEkAJoARQAigBlABKACWAEkAJoARQAgz2D8ZWzzX36lKUAAAAAElFTkSuQmCC"},{"order":22,"category":"Customer Installations","commodity":"Tomatoes","equipment":"Sorting & Packing","language":"English","title":"AWETA | Lipetsk Tomato sorting & packing line","duration":"1:45","videoId":"x40OYa46AoI","url":"https://www.youtube.com/watch?v=x40OYa46AoI","thumbnail":"https://i.ytimg.com/vi/x40OYa46AoI/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE1ElEQVR42u3dUW7jMAxF0fHA+99yZgMWYA/xSDk557tN3LQXKghZPj6fzx/4eX99BKAEUAIoAZQASgAlgBJACaAEUAIoAZQA/+G8/6XHcex29ZcbaS+vM/GV9y8p8Xkm3qi4MfktfyHWBFACKAGUAEoAJcAjZ/H72w4ESEzoigPT+9d5+UbFMWjijRLe8hdiTQAlgBJACaAEUAKsnIkXbdtl2XadxXlr8Y0SW0SLM9zZXauJvxBrAigBlABKACWAEmDl/L4fqThiu//tia2sl2bPKLAmgBJACaAEUAIoAX7cF05R27Zeto0si4PdotkDAawJoARQAigBlABKgHGRKeqGB3EWJ56Jm/eLEtPe4hu95S/EmgBKACWAEkAJoAR4pDpF3fDG8LbNpG0bVGev8/v+QqwJoARQAigBlABKgEeOH7lfu/h8p/uvWRyYvuXJWtYEUAIoAZQASgAlwO842u7s3nBP4lsOS50drc6eEtB2pKw1AZQASgAlgBJACbAyvBf1RyaJs0PDH7nNv3id1gRQAigBlABKACXAyjH7lKH7b3RfYuPn7LcXP7rEuLbt11F8TXtRwX9HoARQAigBlAB1D54ulbh5//I1NzwlYHYQWXyj2Q2/bQdB2IsK/jsCJYASQAmgBAh5MEXdcGiYGG5uOJlt26Ca+ECKF9/2KVkTQAmgBFACKAGUACtn4kVndxpueNJrYgya+HXMvubsnllrAigBlABKACWAEmDlaJt4bni06Oym1+8brc4+mMuaAEoAJYASQAmgBAg53nK3+OzJpPfNPq1rdids4mdvm7daE0AJoARQAigBlAAr1XNRE/Os2Y2ficlsYtb86nlr4hfnXFTw3xEoAZQASgAlQMj5lgudPe20bQh7/9sTo+q2j674YyZ+cdYEUAIoAZQASgAlwMrRNk1L3Lw/ew948Y0S3rKNt+3kXFNU8N8RKAGUAEoAJUBd5I7+orY3Kg7jEmcUvOVI2baLtyaAEkAJoARQAigBxj2Yos4egdp2XGnbt294nRvu2G3bK21NACWAEkAJoARQAqwMP12q7fnvbTZ86FPbtycOdU1sDbYmgBJACaAEUAIoAR452p4U33aK6Pdtk7x/8QmvHn87FxX8dwRKACWAEkAJUHcmXjTxBPa2Ydzshsq2vagbzoVnH8xlTQAlgBJACaAEUAKsHBtuFWwbrW54HEH11xmYjW74JKjEh2xNACWAEkAJoARQAqwcs9sPIz9S1xh09p764gey4SXN7pm1JoASQAmgBFACKAFWqk+XmtV2q3vbY+4T5wnMHoaQmHgm3siaAEoAJYASQAmgBFipnos6e6964jXbHniVOD12dtLdtmfWXlTw3xEoAZQASgAlQKfhp0td2vCQgcSu1bYPpG0A3fZjJuat1gRQAigBlABKACXAyvkjP+eG96onbt6/lDhvdPZg08R+YWsCKAGUAEoAJYASYOULp6iJWV7itNO3PKBp9uLvf7s1AZQASgAlgBJACRASmaJueEv+peKN4bPPlL//ExWvM7Hxs/jrsCaAEkAJoARQAigBOlWnqLOTr+IlveXRWMU9s/e/MvHRbXhQrDUBlABKACWAEkAJ8Mjxln2jYE0AJYASQAmgBFACKAGUAEoAJYASQAmgBNjOP3QV+SB9m4KeAAAAAElFTkSuQmCC"},{"order":23,"category":"Customer Stories","commodity":"Tomatoes","equipment":"Testimonial","language":"English","title":"AWETA | Testimonial Agros - Mexico","duration":"2:37","videoId":"gqG-nrmx4mM","url":"https://www.youtube.com/watch?v=gqG-nrmx4mM","thumbnail":"https://i.ytimg.com/vi/gqG-nrmx4mM/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEvUlEQVR42u3dUY7bMAxAwbrw/a+8vYAF0GVJSvXMd7JJnH1QQMj29fPz8ws+77dDAEoAJYASQAmgBFACKAGUAEoAJYASQAnwF+74Q6/r2u3dxzfSPr75x6fHP2b86ckNvxVHvuLNH/0fYk0AJYASQAmgBFACrNzJ57ddEKBiQnfKdDL5QrPf5in/IdYEUAIoAZQASgAlwMpd8UdnZ3lts9HZV0/urk0+ffY7qpjMWhNACaAEUAIoAZQAK/eXP/wpWy9P2cpqTQAlgBJACaAEUAL8l74yRf3IxT1nd5haE0AJoARQAigBlAD/pZIp6inDuIpbTiUPSPyFZk+0r9gJa00AJYASQAmgBFAC7Ck7Rf3yOeDJeWvFvtHkaLVignzKf4g1AZQASgAlgBJACbDyYor65dO9Z1WMa+OPTA5hrQmgBFACKAGUAEqA072Yorad/x73+Optb6niNP+2OeaGByR56KwJoARQAigBlABKgCLH3F2q7Q5LbcPiDTeTzn6bFQck/tmtCaAEUAIoAZQASoCV65T7EbkA6z/+4kfvrFXx6smjZE0AJYASQAmgBFACrFxtezwrZmRt96mfffWk2a+47WMmP7s1AZQASgAlgBJACbBSMkWNP/3Rhtdand25mTyebTbcympNACWAEkAJoARQAuRdbWPQ+N+c3c559ObcioPcdjxnX92aAEoAJYASQAmgBFjpO6P/0YazvNk9s0dPkGfZiwp+HYESQAmgBFACFLnjD93wyqTxp1eYHZgmv6NZszeSsiaAEkAJoARQAigBXrmOPvv+Udsd7SveZ9sk8ZRP1HbDK2sCKAGUAEoAJYASYOWu+KNtg7O2t7ThfLDthlez37s1AZQASgAlgBJACTDumt25OXtX9+TfTB6QU65IW/G9V3xxrosKfh2BEkAJoARQAhR5sRd1dhB5yrw1/vT4bHTDSXfF8bQXFfw6AiWAEkAJoATY0zW7yzL+Nx9VXBCgbSNt2xVpZ59+ykG2JoASQAmgBFACKAFWrqOHcS8+Z9cocPZ6Ahu+0Oz82hQV/DoCJYASQAmgBMi7215pdmRZsaVxdifshneXmr3qguuigl9HoARQAigBlABFSqaobdfcTIpP6DY8T7/tyCdfvW3SbS8q+HUESgAlgBJACVDknn35tg2Vs7fGqjggyffZtkH1lKsZWBNACaAEUAIoAZQAKy+mqBvuG300O5ltm7fOvqW2PbNt015rAigBlABKACWAEmDlxRS1bZ4VF79cafzp8TP6N7wI6axTZrjWBFACKAGUAEoAJcAr2TP6Z091Tz4y/okqZqOzV2VtuxNUxVccf7rrooJfR6AEUAIoAZQAecN3l3rUNpmtuP97xf7W2SOfHOxu+B1ZE0AJoARQAigBlACv3B/5nG0Xda3YNxofGiZnjhWPTB6l+KGzFxX8OgIlgBJACaAEKPKVKWpyuDm7b7RiOjn7yIodu/aigl9HoARQAigBlABFSqaoszc+Ss4cN9y5mfzss9tj40+3JoASQAmgBFACKAH2lJ2ibjgO+/ItkuKfqO02Vm3beO1FBb+OQAmgBFACKAGKXLP7RsGaAEoAJYASQAmgBFACKAGUAEoAJYASQAlwsD8Hi+cvzS9tGAAAAABJRU5ErkJggg=="},{"order":24,"category":"Customer Installations","commodity":"Cucumbers","equipment":"Sorting & Packing","language":"English","title":"AWETA | Cucumber sorting & packing line at Zuidgeest","duration":"1:52","videoId":"-R4x-tljNmU","url":"https://www.youtube.com/watch?v=-R4x-tljNmU","thumbnail":"https://i.ytimg.com/vi/-R4x-tljNmU/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEvElEQVR42u3dUY7DKBBAwWXl+1959gIg4W11Q8dV35nY8eSJCGEz/v7+/oHP+9clACWAEkAJoARQAigBlABKACWAEkAJoAT4H579l44xbjv76ULa4HkG33N/bW/GeQYPFFyY3OUbYkwAJYASQAmgBFACvPIE/77sgQBnpwIzPmbGe2acfPA9L/yGGBNACaAEUAIoAZQArzwZb1q2yjJ49OmBgms8y5bHBi9Ixnl2+YYYE0AJoARQAigBlACvPL/3kcrmB4NzeV3Wt35k/zFjAigBlABKACWAEmDl+cjnvHCJaFDZkweMCaAEUAIoAZQASoCPS5lFvXB6MXjy0/fMWN/a5T1bf0OMCaAEUAIoAZQASoBXorOoF87QTZWtRQ0+hLT1K1t/Q4wJoARQAigBlABKgJUXs6hd7hYPTph+eYVp60ccGBNACaAEUAIoAZQASV7MopatXtw/+tT+gTIWVP7eewZlLGXN+NYZE0AJoARQAigBlAArI2M2LTjzNfV7t5Dvy3gcQdkpXThhakwAJYASQAmgBFACvDIyloienZlNuUxV84PBU5rqspQ1eHRrUcGvI1ACKAGUAEqAJNHdpTJWmF64mdJU2dxol5nu/aNnfMGsRQW/jkAJoARQAigBkkRnUctWLwYnzi68KT6obIVpxsZcwS9DxhSwMQGUAEoAJYASQAmwMs7emj119k754CdqvW609VUKHsiYAEoAJYASQAmgBFgZXfaUD/rIkwfKXvniG9ZkSt2YAEoAJYASQAmgBFgZZ28ML9vqff88X1y7zgtUMx4Uu+/C1bXGBFACKAGUAEoAJcDKU3aks88wLXvPqbPLeKfvWbY4N4PdpcCvI1ACKAGUAEqASnXPRc2YtrvwPIPKbmAvmzA9+4nc0Q9+HYESQAmgBFACxL1Yi7o/S5VxR/+Fd6BnHKjLewav0oVPzjUmgBJACaAEUAIoAVZS7ui/cEOh/VP68pZTGRf57L5exgRQAigBlABKACVA3Di7KrDL0V9c0Kq1k2XK7qk3JoASQAmgBFACKAHuNM5u9V620jDl2h29V/3C9a1l35CMf4cxAZQASgAlgBJACbASfS5qUMaN9lMZk8UZLtxE68IHLGRcJWMCKAGUAEoAJYASYGV0ueE6+jmbPIQ0YxurLjPIGRfEWlTw6wiUAEoAJYASIC5lLWrZnOP+0cv+PGPt5IU72mc4+48zJoASQAmgBFACKAFWfnAtatl07VTZgc46O9dsLSr4dQRKACWAEkAJUOnwc1GDMqaAyza8KrvRvuxAZ7fbMiaAEkAJoARQAigBkjzBvy9bytr60aJlG823fpZCxqUzJoASQAmgBFACKAHinow3vXAyLuMTlW18dKGyhyEYE0AJoARQAigBlADHPV/+8GfXTgb/POOVGZ89ON+a8SwFYwIoAZQASgAlgBLglR+cRS17vGZwgWrZBk37ryw7+eA/LuNfbEwAJYASQAmgBFACrKTMop69NXt/KrBsfvDsjvYZc6Pu6Ae/jkAJoARQAigBvmN02UJ9qsuTSTNOqexjdtnXKzgvbEwAJYASQAmgBFACrIzWexyBMQGUAEoAJYASQAmgBFACKAGUAEoAJYAS4KT/AO6r4/8dAAkPAAAAAElFTkSuQmCC"},{"order":25,"category":"Customer Installations","commodity":"Apples","equipment":"Pre-sizing","language":"English","title":"AWETA | Apple pre size line at Rivoira","duration":"4:08","videoId":"ZiNTpKMlPCs","url":"https://www.youtube.com/watch?v=ZiNTpKMlPCs","thumbnail":"https://i.ytimg.com/vi/ZiNTpKMlPCs/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEyElEQVR42u3dUY7jIBBF0fHI+99yZgNBwoNeFcTnfHcnbidXtBCG6/P5/IHX++sWgBJACaAEUAIoAZQASgAlgBJACaAEUAL8h3v+R6/r2u3qvy6k/XqdiZ+cv6TE/Uy80eLC5FO+IcYEUAIoAZQASgAlwCP34u+XbQiwOBWYmFrd8NYlLn7xNTf8hhgTQAmgBFACKAGUAI/ciRctW2U5/+6JWb/EUtbeG1K2mLT3hhgTQAmgBFACKAGUAI/cv/cnlU2DLs7lnbK+9SXnjxkTQAmgBFACKAGUACO3WzBjw5nEsp0HjAmgBFACKAGUAEqAl4vMovbO5S0+Ld77/Pspr3n0N8SYAEoAJYASQAmgBHhkdRZ1wxm6r8qOnHrzTx79DTEmgBJACaAEUAIoAUaulzwDXnacUeKNTnlNYwIoAZQASgAlgBLgJz1Yi9p7FtP8rN/8GyXOoUrMt/a+5qLEUtbEt86YAEoAJYASQAmgBBhpPl2qdyYxsYNq4oYsLiZNXGfZs/9ls73GBFACKAGUAEoAJcDIg1nUxBrP+V9fXA26OF179Pxg73YEi8punTEBlABKACWAEkAJMLLj6VKJh7jLlrImNi44+jVP2YDVmABKACWAEkAJoAQYqdsX9ave/TETC1TLlG2WuuGEaWJe2JgASgAlgBJACaAEGKl7ov/rzNeG85iJxY+9J9onNlgou6SypcHGBFACKAGUAEoAJcDI6lrUr8r2xyyTOIeq95n6xPavvTu9Ln5GxgRQAigBlABKACXAyFX2YPiDawoc5VR2nRvekMTF9/66MQGUAEoAJYASQAlQacdZ1MV3n7+kskWavRsXbHidG55DZUwAJYASQAmgBFACjET2RU3MOZYtvex9zfk7f8rEbmJX1sSdNyaAEkAJoARQAigBRq5T5kYTJ8X37kyasOEaz7IPzulS4L8jUAIoAZQASoCQ65Sn7+ffaMN5zMTFJ34y8WcufkMSE6bGBFACKAGUAEoAJcAjO86i9tpw64BTbkjvzKwxAZQASgAlgBJACRBy9T6vXbbjZ+8S0fk3mte7FrX3kjzRD/47AiWAEkAJoASo9OB0qbJZv/l37129mFC2NLh3Xrhs71pjAigBlABKACWAEmDdg1nUsvPfF5XtpDlvcQJ6wyflEx9xYhLWmABKACWAEkAJoARYF1mLmlh2Ov9GvRLTtWW7BCRes+xr43Qp8N8RKAGUAEoAJUDI9XsPxW94Tv2bj5xa/IwW76d9UcF/R6AEUAIoAZQA6+r2RU3o3RCg90H7skWaZXvX9n7BjAmgBFACKAGUAEqAkXvx9zfcWnT+khI/mZhJXLzODRfnJl5z8eKNCaAEUAIoAZQASoCRO/GiG07GzV9nYg/T3rOtNvyIez93YwIoAZQASgAlgBLgkfslf2fiiKTeRa+Jn1yUOFWs7OKNCaAEUAIoAZQASoCRH5xFLTsUfvFJ+bIDmuZ/csOFtGWbpRoTQAmgBFACKAGUACORWdTeR7MTx0Mtzrf2nmifmFrt/TSNCaAEUAIoAZQASoBK1ylHqH+VmNwsWzc6f0llr9n7uffONRsTQAmgBFACKAGUACPX0WccgTEBlABKACWAEkAJoARQAigBlABKACWAEqDTPzQh7//Qe+K5AAAAAElFTkSuQmCC"},{"order":26,"category":"Customer Installations","commodity":"Apples","equipment":"Packing","language":"English","title":"AWETA | Apple packline at Rivoira","duration":"3:31","videoId":"xXypEG9HER4","url":"https://www.youtube.com/watch?v=xXypEG9HER4","thumbnail":"https://i.ytimg.com/vi/xXypEG9HER4/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE3klEQVR42u3dW47jMAxFwfHA+99yZgMxoAxxSSmp+u6O8zpQQMj29Xq9/sDP++stACWAEkAJoARQAigBlABKACWAEkAJoAT4D/f6n17XtduzT2ykXX+Zb4/+9t+LzzPxziee/NHfEGsCKAGUAEoAJYAS4Mld/P+2CwIUJ3RtA7620er6gWY/zVO+IdYEUAIoAZQASgAlwJM78aCzs7zEhsrZ/ZjFyezbvyz+++zu2sRk1poASgAlgBJACaAEeHL/yOtcHwUWJ4ltFxnYcCurNQGUAEoAJYASQAnwlX5linr0zDGxkTYxmbUmgBJACaAEUAIoAb5SZIp6yjDulDHo+l+2nWifmEpbE0AJoARQAigBlAB7qk5Rv+8c8MRFSNffusTR10eWiS23p3xDrAmgBFACKAGUAEqAJx9MUX/5dO9ZiXHt+l8Wh7DWBFACKAGUAEoAJcDprrZrbiYkzpTf8Hkmtp0mTt7f8HO3JoASQAmgBFACKAHqhveizs4HE89z3YabSdu0XQzBmgBKACWAEkAJoASo+2CK2nbNzbb9resHmr02aNsYdPZaq7P7mq0JoARQAigBlABKgCf37OFPGcYlxotvJWa4b5/S7G2s1l978WtjTQAlgBJACaAEUALUVaeobaeQb3jNzbZxbfENmd1I2/ZxFL+K1gRQAigBlABKACXAk769qG27QTc8+z6xZ7ZtvDj774nPyJoASgAlgBJACaAE+Mi14e3j14/+1uzNlGYvgdo2Ak48ZttY2ZoASgAlgBJACaAE+Mh1ythudsTW9tojn3HX/tYNH9OaAEoAJYASQAmgBKj74Iz+xF7UxMU9j74qa+Jlzr7zsxeKdV1U8OsIlABKACWAEqDump05tl0QYP15tu2dbNtyO3t7qNnnaYoKfh2BEkAJoARQAtRdG97npyjxijY81f1HLnHguqjg1xEoAZQASgAlwLi77UizuywT097icHP93zfcL3zKZ2RNACWAEkAJoARQAtRVp6htGyoTp/nPnv+eeOvarpBQfMzEJQ5cFxX8OgIlgBJACaAECLmOPq88ccOr9QOtv6LZOywlJLbHVr/Kpqjg1xEoAZQASgAlQEbkjP7ZO0HNTnvbxrWzN6dq29/a9q2zJoASQAmgBFACKAGeXN93j6PI23TyvHX9eSa2ss5upLUXFfw6AiWAEkAJoASou2cPP7vDdF3btDdxvdHEO198RYl3vnggawIoAZQASgAlgBLgyQdT1MQsL3H0Nomz2mef0ikXtLUmgBJACaAEUAIoATp9MEVtm2etW79PffFlzp59v/7aZ7WNlROPaU0AJYASQAmgBFACPKme0T97qnvxL9eHsG1HX5/hFj+OxMbP2btLFWe41gRQAigBlABKACXAk8h1UWeHceuPOTudPOU298XBbtsHV3zrrAmgBFACKAGUAEqAJ7e3YEVibJe4E1TixlyJOeaGT8maAEoAJYASQAmgBHjyK1PUxIn2xQMldsLOPs+2m1MlHtOaAEoAJYASQAmgBHgSmaLO3vioOHMsDg3bzkBff+2zZ9+vv3XWBFACKAGUAEoAJcCeqlPUDcdhiafUdsHQtksHtH1wiXP/XRcV/DoCJYASQAmgBOh0ze4bBWsCKAGUAEoAJYASQAmgBFACKAGUAEoAJcDB/gGSENtK/IaofgAAAABJRU5ErkJggg=="},{"order":27,"category":"Customer Installations","commodity":"Apples","equipment":"Pre-sizing","language":"English","title":"AWETA | Apple pre size line at Grufrut","duration":"3:16","videoId":"LxjPmkkk3Kg","url":"https://www.youtube.com/watch?v=LxjPmkkk3Kg","thumbnail":"https://i.ytimg.com/vi/LxjPmkkk3Kg/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEv0lEQVR42u3dQW7jMAxA0arw/a+c2Q8sQC5BUorfW7eN4/TDASHL4/P5/MDr/ToFoARQAigBlABKACWAEkAJoARQAigBlAB/cK3/6Bhjt6PPWEi7/jZvX/3214PHmXHmMw7+6P8Q1wRQAigBlABKACXAzBX8/bINAYITurIBX9lodf2Fej/NU/5DXBNACaAEUAIoAZQAM1fGH+2d5WUsqOxdjxmczN7+ZPDXe1fXZkxmXRNACaAEUAIoAZQAM5dT8J/gJLFsk4ENl7K6JoASQAmgBFACKAG+0qunqMHZaO8uAcF3lDGZdU0AJYASQAmgBFACfKWUKerRw7iyhZ/rr152nMEnax39H+KaAEoAJYASQAmgBJiJTlG/7x7wjE1I109dxquvjywzltye8h/imgBKACWAEkAJoASYeTBFffPt3r3vPWNcu/6TwSGsawIoAZQASgAlgBLgdA+mqBnrMYMy9jDtPfiyOWbG29xwo1jXBFACKAGUAEoAJUDcMU+XKnvC0vqrl93q3rtZatmnmXFC1t+7awIoAZQASgAlgBJgZvQ+j6hsfWvvIs2gjDFo766sZZNu1wRQAigBlABKACVA3CgbL755FBh8R0Hft4zXHf3g2xEoAZQASgAlQKWUtai9Cz/LJp4Z7+j71sxmnBB39INvR6AEUAIoAZQAlXZ8ulTZPp69Sy/L5oMZk+7eUbVrAigBlABKACWAEqDSKBvGRQ+0apZ39L3qG66EtS8q+HYESgAlgBJACXC6seHY7pSVm0cvuc34jMrYFxV8OwIlgBJACaAEqDR67+x+ySBy/eDLll5u+CCp3i16XRNACaAEUAIoAZQAM2PDJyzdKjvO3ulk7xyzTO+81TUBlABKACWAEkAJ8EjzHf23em/eD/7N9Rfq3WRgw+m5fVHBtyNQAigBlABKgD1d6z9qleWfz1LwfPZOPMvOfO+n6ZoASgAlgBJACaAEmBmnPLx+/YXWD75sq9aytain/HrG+Qz+h7gmgBJACaAEUAIoAWZG2Tjs1imPSCo7IRse0oZbBwT/GVwTQAmgBFACKAGUAI9cwd/vnZGt/2RwFJixm8GGbzP4aZ4yMHVNACWAEkAJoARQAjwyym6K33Bzz+DfzHihU+6U3/CFgh+HawIoAZQASgAlgBJg5ip7pd5tVTe8A339ONcPacPtCE6ZzLomgBJACaAEUAIoAWZG79Aw5S21ju02fFpX2UO0gp9R73G6JoASQAmgBFACKAFmHqxFLVu9uO52RpYx4CtbCRt8773KdnLI+JuuCaAEUAIoAZQASoCZUbaPZ/RAWx+mdMpt6RkT5N4XCp46a1HBtyNQAigBlABKgLiUfVF7R4HBv1l2s3nGVLpsOtn7eKiMU+eaAEoAJYASQAmgBJi53vzmy6a9GTuoru9mEJwLl+0J23tIrgmgBFACKAGUAEqAmbdMUcvWja6/UO/OA70/ueFmqa4JoARQAigBlABKgJmUKWrvg4/KVkSWLZMMvvfgcHPDnQdcE0AJoARQAigBlACVRu8TloJ6H9C04SOSHnzwrZ9mxhDWWlTw7QiUAEoAJYASIMnoXTcKrgmgBFACKAGUAEoAJYASQAmgBFACKAGUAAf7BylG7R0kUwg8AAAAAElFTkSuQmCC"},{"order":28,"category":"Customer Stories","commodity":"Apples","equipment":"Testimonial","language":"English","title":"AWETA | Walter Tahler Director of Coop. Kurmark-Unifrut","duration":"1:21","videoId":"mV3wvbseeM4","url":"https://www.youtube.com/watch?v=mV3wvbseeM4","thumbnail":"https://i.ytimg.com/vi/mV3wvbseeM4/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE0UlEQVR42u3dW27jMBBFwdHA+99yZgMWQE3jdpNR1Xccy48DGg1Kun5+fv7A6/31FoASQAmgBFACKAGUAEoAJYASQAmgBFAC/IfP+p9e17Xb0Sc20q6/zK/P/vXhxeNMvPOJgz/6G2JNACWAEkAJoARQAtz5FB/fdkGA4oSubcDXNlpdf6LZT/OUb4g1AZQASgAlgBJACXDnk/ins7O8xIbK2f2Yxcns178sPnx2d21iMmtNACWAEkAJoARQAtz5vOR1ro8CE1tE2w6+eJwbnpJvTQAlgBJACaAEUAKMe8sUNbEXdfYqAYmDbzv73poASgAlgBJACaAEOEhkinrKMK5tkpi4IMDsifYb7ti1JoASQAmgBFACKAFCqlPUl5wDntigmtg3WhytJrbcnvINsSaAEkAJoARQAigB7jyYor75dO/Z154Y167/ZXEIa00AJYASQAmgBFACnO7BFPWUC4aesqGybTNp2yva8EKx1gRQAigBlABKACVA3TF3l2qbD7YNizfcTDr7ac6+TGsCKAGUAEoAJYAS4E7fFLXtxkfrz56YY7YdfNtntD6yLE66Z/c1WxNACaAEUAIoAZQAd4bvLlW8KXzbMC5x9v36G5I4+Lb3c/YiA9YEUAIoAZQASgAlQN2VmPol5m5Hj0GLx5l4ooTEwbfNcK0JoARQAigBlABKgDvXKWO7xN7JDce1bXs8286+n/2CmaKCX0egBFACKAGUAHVX2zCueqBds7zEca47+uqxRbNfRWsCKAGUAEoAJYAS4M6D66IefaJ90ew2yVM+o8Rrb/syWBNACaAEUAIoAZQAd4b3om44nZzdepk4o7/4aW54QdvE99OaAEoAJYASQAmgBLhzJbb1JeZubbPR2enkhnPMhLaXaYoKfh2BEkAJoARQAtRdbXcZavPms9rfvJXVdVHBryNQAigBlABKgJDqdVGLD2+7q/uGY9D1177hfuGE2eG7NQGUAEoAJYASQAlw51N8/Cln3xf3Ts7uBi3OWze8W9e6xGdkTQAlgBJACaAEUAI8crVt/HxwTKOXFi3acNPr7Mvc8MtgTQAlgBJACaAEUAI8Ut2LmtjSmBiYbviXX62PQU/ZHtt2RVrXRQW/jkAJoARQAigBQq6X3OOo+jaNDiKLh9T2zifekCJ7UcGvI1ACKAGUAEqAuk/in7Zdb7Tt5P3ZOyytP/uG5/6fcjUDawIoAZQASgAlgBLgzoMpanGSuOHDZ28Kn9C2OXf2aqfWBFACKAGUAEoAJUCnB1PUDWeO6/epLyqewH709tjiu7ThDNeaAEoAJYASQAmgBHjkaruOZ/VAu+7vtP7sRW33Ykq8zNn3M/G5WxNACaAEUAIoAZQAdyLXRZ0dBa4f0uwp5BtOe4sXtE1oG5RbE0AJoARQAigBlAB3Pi95nW3DuK+KT7T+8MSNuRJv3foQtu2QrAmgBFACKAGUAEqAO2+ZohbHdl8Vt7ImTp9PPPvsW7f+2u1FBb+OQAmgBFACKAFCfuF1UYv/s2h202vxZRbnwolpb/GJrAmgBFACKAGUAEqAuupe1LbrY7YdUnEUWHz2xLx19mqnG15PwJoASgAlgBJACaAEeORq2xEJ1gRQAigBlABKACWAEkAJoARQAigBlABKgN/mHyuA+Slrt/MRAAAAAElFTkSuQmCC"},{"order":29,"category":"History","commodity":"Cucumbers","equipment":"Company History","language":"English","title":"AWETA | History of Aweta - Cucumber line","duration":"0:57","videoId":"ff9GY-iKQqo","url":"https://www.youtube.com/watch?v=ff9GY-iKQqo","thumbnail":"https://i.ytimg.com/vi/ff9GY-iKQqo/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAEzUlEQVR42u3dUW7jMAxF0fHA+99yZwMxIA/xSKk557tp7LQXCgjZvn5+fv7A1/vrIwAlgBJACaAEUAIoAZQASgAlgBJACaAE+A/3+o9e17Xb0a9vpP148B9fvn6a6y8vbvhNfPKJgz/6P8SaAEoAJYASQAmgBHhyF1/fdkOA4oSu7TjbRqvFEXDbp3TKf4g1AZQASgAlgBJACfDkTvzS2Vle28gyce7r717cXVt8+ezu2sRk1poASgAlgBJACaAEeHJ/yXkWr9NflxjwnbKV1ZoASgAlgBJACaAE+JW+ZYpa3KS54cF/NLvD1JoASgAlgBJACaAE+JUiU9Sjh3Gz9xtdf6PZC+033LFrTQAlgBJACaAEUAKEVKeo33wNeHHemtg3WhytJibIp/yHWBNACaAEUAIoAZQAT15MUb/5cu/Zc0+Ma9d/sjiEtSaAEkAJoARQAigBTvdiilrcEZnw8d1P2VDZtpm07Yxm/+7WBFACKAGUAEoAJUDIMU+XanvCUtuweMPNpLN/zcTnuX7u1gRQAigBlABKACXAk74pauKOn22HNLuVtW0MOnuv1cSk25oASgAlgBJACaAEqNvx6VJtD1Na1/buiRlu8b4Hs+fe9uewJoASQAmgBFACKAGeXLOXe2/4APe2UWDx3U/56BIfiL2o4NsRKAGUAEoAJUCnq+1+o8URW2K8mBiYnvKBtL28+HkW2YsKvh2BEkAJoARQAtRdpwzjNtzj2bb18sWf85BPqfpfay8q+HYESgAlgBJACdDomr2X5frvbNu5mTj3tkNqO862e5i27YS1JoASQAmgBFACKAGeHHNF/0enDCLXD372dgSzZ1Q8TU+XAt+OQAmgBFACKAFC7rZ32nBguj5323DW3DaqTvyJE6dpTQAlgBJACaAEUAKE3Bse04abNDf8nUff4qBtgmxNACWAEkAJoARQAtRdGz7f6cXRj048N7x/6ynX6SeYooJvR6AEUAIoAZQAIdeGtxZNPGWo7XFGs4/bant58Q+3rm0qbU0AJYASQAmgBFACPHlxRf/sXtS2aW/bZLZt3lr8yQ0fC5Y4JGsCKAGUAEoAJYAS4En1vqhtl3sXN1QmtjTObmXd8H4Cxd85O5m1JoASQAmgBFACKAGeXKdcV77h7zzlQvuP2t5oliv6wbcjUAIoAZQASoC6e/btExsq28aLGz4va3aoXdT2CC9rAigBlABKACWAEuCVF1PU2Rubzt6udHa8uG7DR2MV3yjxcmsCKAGUAEoAJYAS4JW+p0slrN+udP3liSdBJT66DQe7bQPoxO+0JoASQAmgBFACKAGeRJ4ulZB47NL6GSXmg20z3OK7t/0zJDaoui8q+HYESgAlgBJACVAXuS/q7DBu/ZBmb8Da9mis4idfHOwWtQ21rQmgBFACKAGUAEqAJ/eXnOfRz4xaf3niAU2JOWZiZ7G9qODbESgBlABKACVAyLdMUTd8blLikBLv3nZGiVsxWBNACaAEUAIoAZQAdVdiR2TkQPe7/v2jtivQ206zbXPu7CFZE0AJoARQAigBlABPrsQ+xzazj0hquwnphnPMxBnNjlatCaAEUAIoAZQASoAnV9uOSLAmgBJACaAEUAIoAZQASgAlgBJACaAEUAL8Nv8AwOn5Gn8Tln0AAAAASUVORK5CYII="},{"order":30,"category":"Product Solutions","commodity":"Mixed Produce","equipment":"Sorting & Packing","language":"English","title":"AWETA | Avocado, Grapefruit, Mango, Limes","duration":"5:05","videoId":"eYUrYq22lL8","url":"https://www.youtube.com/watch?v=eYUrYq22lL8","thumbnail":"https://i.ytimg.com/vi/eYUrYq22lL8/hqdefault.jpg","direct":true,"qr":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQMAAAEDCAIAAAC+s/acAAAE0ElEQVR42u3dUY7iMBBF0cmI/W+Z2QCWnCm9KgfO+W46JHBlZDnO9X6//8DP++sSgBJACaAEUAIoAZQASgAlgBJACaAEUAL8h9f+n17Xddq7Tyyk3T/Nj0f/+PLi+0xc+cSbf/Q3xJgASgAlgBJACaAEWHkVX9+2IcCBM3T7FyQxtbp/oNlP8ynfEGMCKAGUAEoAJYASYOWV+Kezc3n7U5bFZaeJc98/evE0iy+fXV2bmJk1JoASQAmgBFACKAFWXj9ynokJ08TL99/8gUtZjQmgBFACKAGUAEqAr/Qrs6jFScPZ6cXiSti2FabGBFACKAGUAEoAJcBXisyiPnoyru2W/OLRZ2+0P3DFrjEBlABKACWAEkAJEFKdRf2+e8ATm5DuX7rE0fenLBO3+T/lG2JMACWAEkAJoARQAqzcmEX9kdu9D7zVvW07gsQkrDEBlABKACWAEkAJ8HQ3ZlET6zGLPh79KQsq2xaTtp3R7OduTAAlgBJACaAEUAKEPGYt6uz84OzM7OxmqW2f5uxpGhNACaAEUAIoAZQAK9eBzyOaXdJ44D6eiWnQtr1WE0dPXCVjAigBlABKACWAEmClekd/UXGGrm2TgdnpxcSbT5xR4uXGBFACKAGUAEoAJcC468BFhQnFScPZ6dr9Kz97PYtfm8QHZ0wAJYASQAmgBFAC1A2vRf3o+9aizt7Anlgi2jZZXPx+7h/ImABKACWAEkAJoARYuWanLNuWXj7ltvS2NZ77R3/K6lprUcGvI1ACKAGUAEqAkBtrUdtWWc4+aL5tO4LEGR24l0Li00xcOmMCKAGUAEoAJYASYKVvLepTZidnNy5oeyR925WfPZA7+sGvI1ACKAGUAEqAulfbkb5vJ822RyTt70w6uxY1cUGMCaAEUAIoAZQASoBx1+xD4WefBHXg/9y/8rNLWW98w7qmVu2LCn4dgRJACaAEUAKEVPdF/ai4xnP2eURt/3P/KrWtw539OKxFBb+OQAmgBFACKAHOdGMWdXZRYWJmdnbaLjErnbh0xbfU9l2yLyr4dQRKACWAEkAJEHK1zXzdeE/nzdDNmt11oXjpDtxn1pgASgAlgBJACaAEuOVqu09/9uVP+Z/FLVDbVgHvv7x46fbZFxX8OgIlgBJACaAECLm+bxr0o7atRWev577ZGc821qKCX0egBFACKAGUAHWvxD/dn2JrW3qZmHM8cGb2wHv/i9rOyJgASgAlgBJACaAEWLkxi5qYy0scff/liWfKJ879wLfUtu9B22yvMQGUAEoAJYASQAmwcmMW9SmPXSrO9haf/z77fKdZT5nDNSaAEkAJoARQAigBbrlmNza98UYD9/4Xj16UmIR9yj6zidMsfu7GBFACKAGUAEoAJcDK8L6oH7XtN5qQWN86e+UT+8wm3lLx0hkTQAmgBFACKAGUACuvHznPAxd+JlYBJx7MlZjHPPAtGRNACaAEUAIoAZQAK78yi3rgveqJt5Q4+uwZtT3TzJgASgAlgBJACaAEWInMos4++Gh2zrHtDvTi0RMvn/2fxgRQAigBlABKACVAyJWYc2wzO0N34COSbnzwo1fpwKlVYwIoAZQASgAlgBJg5ZpdNwrGBFACKAGUAEoAJYASQAmgBFACKAGUAEqAB/sHjPzwGv+Hl+8AAAAASUVORK5CYII="}];
+    const channelUrl = 'https://www.youtube.com/@aweta-worldofsortingtechno2138/videos';
+    const storageKey = 'aweta-video-favorites-v2';
+
+    const elements = {
+      grid: document.getElementById('videoGrid'),
+      empty: document.getElementById('emptyState'),
+      search: document.getElementById('searchInput'),
+      clearSearch: document.getElementById('clearSearch'),
+      category: document.getElementById('categoryFilter'),
+      commodity: document.getElementById('commodityFilter'),
+      equipment: document.getElementById('equipmentFilter'),
+      language: document.getElementById('languageFilter'),
+      sort: document.getElementById('sortFilter'),
+      favoritesOnly: document.getElementById('favoritesOnly'),
+      reset: document.getElementById('resetFilters'),
+      count: document.getElementById('resultCount'),
+      total: document.getElementById('catalogTotal'),
+      summary: document.getElementById('activeSummary'),
+      toast: document.getElementById('toast'),
+      modal: document.getElementById('qrModal'),
+      qrImage: document.getElementById('qrImage'),
+      qrTitle: document.getElementById('qrTitle'),
+      modalCopy: document.getElementById('modalCopy'),
+      modalClose: document.getElementById('modalClose')
+    };
+
+    let favorites = loadFavorites();
+    let favoritesOnly = false;
+    let currentModalVideo = null;
+    let toastTimer = null;
+
+    function loadFavorites() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        return new Set(Array.isArray(saved) ? saved : []);
+      } catch (_) {
+        return new Set();
+      }
+    }
+
+    function saveFavorites() {
+      try { localStorage.setItem(storageKey, JSON.stringify([...favorites])); } catch (_) {}
+    }
+
+    function uniqueValues(key) {
+      return [...new Set(videos.map(video => video[key]).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b, undefined, { sensitivity: 'base' }));
+    }
+
+    function fillSelect(select, label, values) {
+      select.innerHTML = '';
+      const all = document.createElement('option');
+      all.value = 'All';
+      all.textContent = `All ${label}`;
+      select.appendChild(all);
+      values.forEach(value => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+    }
+
+    function durationSeconds(value) {
+      const parts = String(value).split(':').map(Number);
+      return parts.reduce((total, part) => total * 60 + part, 0);
+    }
+
+    function normalize(value) {
+      return String(value || '').toLocaleLowerCase();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+    }
+
+    function iconForCommodity(commodity) {
+      const icons = {
+        'Apples': '🍎', 'Apricots': '🍑', 'Company': '🏢', 'Cucumbers': '🥒',
+        'Limes': '🍋', 'Mixed Produce': '🥑', 'Peppers': '🫑',
+        'Pomegranates': '🔴', 'Tomatoes': '🍅'
+      };
+      return icons[commodity] || '📦';
+    }
+
+    function showToast(message) {
+      window.clearTimeout(toastTimer);
+      elements.toast.textContent = message;
+      elements.toast.classList.add('show');
+      toastTimer = window.setTimeout(() => elements.toast.classList.remove('show'), 1500);
+    }
+
+    async function copyUrl(url) {
+      try {
+        await navigator.clipboard.writeText(url);
+      } catch (_) {
+        const area = document.createElement('textarea');
+        area.value = url;
+        area.setAttribute('readonly', '');
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        area.remove();
+      }
+      showToast('URL copied');
+    }
+
+    async function shareVideo(video) {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: video.title, text: video.title, url: video.url });
+          return;
+        } catch (error) {
+          if (error && error.name === 'AbortError') return;
+        }
+      }
+      await copyUrl(video.url);
+    }
+
+    function toggleFavorite(video) {
+      if (favorites.has(video.url)) favorites.delete(video.url);
+      else favorites.add(video.url);
+      saveFavorites();
+      render();
+    }
+
+    function openQr(video) {
+      currentModalVideo = video;
+      elements.qrTitle.textContent = video.title;
+      elements.qrImage.src = video.qr;
+      elements.modal.classList.add('open');
+      elements.modal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      elements.modalClose.focus();
+    }
+
+    function closeQr() {
+      currentModalVideo = null;
+      elements.modal.classList.remove('open');
+      elements.modal.setAttribute('aria-hidden', 'true');
+      elements.qrImage.removeAttribute('src');
+      document.body.style.overflow = '';
+    }
+
+    function filteredVideos() {
+      const query = normalize(elements.search.value.trim());
+      let result = videos.filter(video => {
+        const haystack = normalize([video.title, video.category, video.commodity, video.equipment, video.language].join(' '));
+        return (!query || haystack.includes(query)) &&
+          (elements.category.value === 'All' || video.category === elements.category.value) &&
+          (elements.commodity.value === 'All' || video.commodity === elements.commodity.value) &&
+          (elements.equipment.value === 'All' || video.equipment === elements.equipment.value) &&
+          (elements.language.value === 'All' || video.language === elements.language.value) &&
+          (!favoritesOnly || favorites.has(video.url));
+      });
+
+      result = [...result];
+      if (elements.sort.value === 'az') result.sort((a, b) => a.title.localeCompare(b.title));
+      if (elements.sort.value === 'za') result.sort((a, b) => b.title.localeCompare(a.title));
+      if (elements.sort.value === 'short') result.sort((a, b) => durationSeconds(a.duration) - durationSeconds(b.duration));
+      if (elements.sort.value === 'long') result.sort((a, b) => durationSeconds(b.duration) - durationSeconds(a.duration));
+      if (elements.sort.value === 'channel') result.sort((a, b) => a.order - b.order);
+      return result;
+    }
+
+    function buildCard(video) {
+      const article = document.createElement('article');
+      article.className = 'video-card';
+      const saved = favorites.has(video.url);
+      const thumbnail = video.thumbnail
+        ? `<img loading="lazy" src="${escapeHtml(video.thumbnail)}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'thumbnail-placeholder',textContent:'${iconForCommodity(video.commodity)}'}))">`
+        : `<div class="thumbnail-placeholder" aria-hidden="true">${iconForCommodity(video.commodity)}</div>`;
+      const linkNote = video.direct ? '' : '<span class="link-warning">Channel search link</span> · ';
+
+      article.innerHTML = `
+        <a class="thumbnail-link" href="${escapeHtml(video.url)}" target="_blank" rel="noopener" aria-label="Open ${escapeHtml(video.title)} on YouTube">
+          ${thumbnail}
+          <span class="play-pill">▶ Watch</span>
+          <span class="duration">${escapeHtml(video.duration)}</span>
+        </a>
+        <div class="card-body">
+          <div class="tag-row">
+            <span class="tag category">${escapeHtml(video.category)}</span>
+            <span class="tag">${iconForCommodity(video.commodity)} ${escapeHtml(video.commodity)}</span>
+          </div>
+          <h2 class="video-title">${escapeHtml(video.title)}</h2>
+          <p class="video-meta">${linkNote}${escapeHtml(video.equipment)} · ${escapeHtml(video.language)}</p>
+          <div class="card-actions">
+            <a class="action watch" href="${escapeHtml(video.url)}" target="_blank" rel="noopener">▶ Watch</a>
+            <button class="action copy" type="button">⧉ Copy</button>
+            <button class="action qr" type="button">▦ QR</button>
+          </div>
+          <div class="secondary-actions">
+            <button class="action favorite ${saved ? 'saved' : ''}" type="button" aria-pressed="${saved}">${saved ? '★ Saved' : '☆ Favorite'}</button>
+            <button class="action share" type="button">↗ Share</button>
+          </div>
+        </div>`;
+
+      article.querySelector('.copy').addEventListener('click', () => copyUrl(video.url));
+      article.querySelector('.qr').addEventListener('click', () => openQr(video));
+      article.querySelector('.favorite').addEventListener('click', () => toggleFavorite(video));
+      article.querySelector('.share').addEventListener('click', () => shareVideo(video));
+      return article;
+    }
+
+    function activeFilterSummary() {
+      const parts = [];
+      if (elements.category.value !== 'All') parts.push(elements.category.value);
+      if (elements.commodity.value !== 'All') parts.push(elements.commodity.value);
+      if (elements.equipment.value !== 'All') parts.push(elements.equipment.value);
+      if (elements.language.value !== 'All') parts.push(elements.language.value);
+      if (favoritesOnly) parts.push('Favorites');
+      return parts.length ? parts.join(' · ') : 'All categories';
+    }
+
+    function render() {
+      const result = filteredVideos();
+      elements.grid.replaceChildren(...result.map(buildCard));
+      elements.count.textContent = String(result.length);
+      elements.total.textContent = String(videos.length);
+      elements.summary.textContent = activeFilterSummary();
+      elements.empty.classList.toggle('visible', result.length === 0);
+      elements.grid.hidden = result.length === 0;
+      elements.clearSearch.classList.toggle('visible', elements.search.value.length > 0);
+      elements.favoritesOnly.classList.toggle('active', favoritesOnly);
+      elements.favoritesOnly.setAttribute('aria-pressed', String(favoritesOnly));
+      elements.favoritesOnly.textContent = favoritesOnly ? '★ Favorites only' : '☆ Favorites only';
+    }
+
+    function resetFilters() {
+      elements.search.value = '';
+      elements.category.value = 'All';
+      elements.commodity.value = 'All';
+      elements.equipment.value = 'All';
+      elements.language.value = 'All';
+      elements.sort.value = 'channel';
+      favoritesOnly = false;
+      render();
+      elements.search.focus();
+    }
+
+    fillSelect(elements.category, 'categories', uniqueValues('category'));
+    fillSelect(elements.commodity, 'commodities', uniqueValues('commodity'));
+    fillSelect(elements.equipment, 'equipment', uniqueValues('equipment'));
+    fillSelect(elements.language, 'languages', uniqueValues('language'));
+
+    elements.search.addEventListener('input', render);
+    elements.clearSearch.addEventListener('click', () => { elements.search.value = ''; render(); elements.search.focus(); });
+    [elements.category, elements.commodity, elements.equipment, elements.language, elements.sort]
+      .forEach(select => select.addEventListener('change', render));
+    elements.favoritesOnly.addEventListener('click', () => { favoritesOnly = !favoritesOnly; render(); });
+    elements.reset.addEventListener('click', resetFilters);
+    elements.modalClose.addEventListener('click', closeQr);
+    elements.modalCopy.addEventListener('click', () => currentModalVideo && copyUrl(currentModalVideo.url));
+    elements.modal.addEventListener('click', event => { if (event.target === elements.modal) closeQr(); });
+    document.addEventListener('keydown', event => { if (event.key === 'Escape' && elements.modal.classList.contains('open')) closeQr(); });
+
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+    }
+
+    render();
+  </script>
+</body>
+</html>
